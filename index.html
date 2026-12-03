@@ -58,7 +58,7 @@ button,input{font:inherit;color:inherit}
 body.mail-open .mail{transform:none}
 @media(min-width:1100px){body.mail-open{padding-right:340px}body.mail-open .bar{padding-right:max(3vw,14px)}}
 body{transition:padding-right .25s ease}
-.mtab{position:fixed;right:0;top:50%;z-index:9;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:14px 0 0 14px;border:1px solid var(--line);border-right:0;background:var(--bar);backdrop-filter:blur(10px);cursor:pointer;font-weight:700;font-size:13px;transition:right .25s ease;box-shadow:-6px 0 18px -10px rgba(0,0,0,.35)}
+.mtab{position:fixed;right:0;top:58%;z-index:9;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:14px 0 0 14px;border:1px solid var(--line);border-right:0;background:var(--bar);backdrop-filter:blur(10px);cursor:pointer;font-weight:700;font-size:13px;transition:right .25s ease;box-shadow:-6px 0 18px -10px rgba(0,0,0,.35)}
 .mtab span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .mtab svg{width:22px;height:22px}
 body.mail-open .mtab{right:min(340px,100%)}
@@ -204,6 +204,41 @@ form.add .full{grid-column:1/-1}
 @media(max-width:760px){.bar #inflBtn span{display:none}}
 @media(max-width:600px){form.add{grid-template-columns:1fr}.btn span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Canal de notícias e administração local */
+.news-panel{position:fixed;top:0;right:0;bottom:0;width:min(390px,100%);z-index:12;background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 40px -24px rgba(0,0,0,.4);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+body.news-open .news-panel{transform:none}
+.news-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.news-head h3{margin:0;flex:1;font-size:18px}
+.news-body{padding:14px 16px 24px;overflow:auto;display:grid;gap:12px;align-content:start}
+.news-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--zone);display:grid;gap:7px}
+.news-card h4{margin:0;font-size:16px;line-height:1.3}
+.news-card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.news-card img{width:100%;max-height:180px;object-fit:cover;border-radius:10px}
+.news-meta{font-size:12px;color:var(--mute)}
+.news-card a{color:var(--teal);font-weight:700;overflow-wrap:anywhere}
+.news-empty{padding:28px 12px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.admin-panel{width:min(760px,100%)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-grid .full{grid-column:1/-1}
+.admin-grid input,.admin-grid textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--zone);padding:10px 12px;color:var(--ink);font:inherit}
+.admin-grid input{height:44px}
+.admin-grid textarea{min-height:110px;resize:vertical}
+.admin-list{display:grid;gap:7px;margin:10px 0 0;padding:0;list-style:none}
+.admin-list li{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--zone)}
+.admin-list li span{flex:1;overflow-wrap:anywhere}
+.admin-list button{border:0;background:none;color:var(--mute);cursor:pointer;padding:7px}
+.repo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;max-height:260px;overflow:auto;padding:2px}
+.repo-toggle{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--zone);font-size:13px}
+.repo-toggle input{width:18px;height:18px;accent-color:var(--teal)}
+.admin-note{font-size:12px;color:var(--mute);line-height:1.5}
+body.news-open{padding-right:390px}
+body.news-open .mail{transform:translateX(100%)}
+body.news-open .mtab{right:0}
+body.news-open .news-tab-float{right:min(390px,100%)}
+@media(max-width:1099px){body.news-open{padding-right:0}}
+@media(max-width:600px){.admin-grid{grid-template-columns:1fr}.admin-grid .full{grid-column:auto}body.news-open{padding-right:0}}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -225,6 +260,8 @@ form.add .full{grid-column:1/-1}
 <header class="bar">
   <div class="logo"><span id="logoMark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" style="fill:var(--teal)"/><path d="M20 22h26v16H34v16H20zM54 22h26v32H66V38H54zM42 58h16v24H42z" fill="#0c1d1b" opacity=".85"/></svg></span><span id="brandName">eguilherme88</span></div>
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar app…" aria-label="Buscar app" autocomplete="off"></label>
+  <button class="btn" id="newsTab" title="Abrir canal de notícias" aria-expanded="false"><span>📰 Notícias</span></button>
+  <button class="btn" id="adminTab" title="Acesso administrativo"><span>⚙ Administração</span></button>
   <button class="btn" id="openFiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Arquivos</span></button>
   <button class="btn" id="gearBtn" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="btn" id="editBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span></button>
@@ -359,6 +396,57 @@ form.add .full{grid-column:1/-1}
   </div>
 </div>
 
+
+<button class="mtab news-tab-float" id="newsFloat" aria-label="Fechar notícias" title="Fechar notícias" style="top:38%;right:0;border-radius:14px 0 0 14px">📰</button>
+<aside class="news-panel" id="newsPanel" aria-label="Canal de notícias">
+  <div class="news-head"><span style="font-size:22px">📰</span><h3>Canal de notícias</h3><button class="x" id="newsClose" aria-label="Fechar notícias">×</button></div>
+  <div class="news-body">
+    <div id="newsList"></div>
+    <button class="btn" id="newsAdminOpen" type="button" style="justify-content:center">⚙ Área administrativa</button>
+    <p class="admin-note">As notícias e permissões deste modo local ficam armazenadas somente neste navegador.</p>
+  </div>
+</aside>
+
+<div class="win" id="winAdmin" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+ <div class="panel admin-panel">
+  <div class="ph"><h3 id="adminTitle">Administração</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+  <div class="pb">
+   <div id="adminAuth">
+    <p id="adminAuthIntro" style="margin-top:0">Entre com o e-mail e a senha do administrador.</p>
+    <form id="adminLogin" class="admin-grid">
+     <input class="full" id="adminEmail" type="email" placeholder="E-mail do administrador" autocomplete="username" required>
+     <input class="full" id="adminPassword" type="password" placeholder="Senha" autocomplete="current-password" minlength="8" required>
+     <button class="btn prime full" type="submit" id="adminAuthSubmit">Entrar</button>
+    </form>
+    <p class="admin-note" id="adminAuthHelp"></p>
+   </div>
+   <div id="adminWork" hidden>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px"><b id="adminWho" style="flex:1"></b><button class="btn" id="adminLogout" type="button">Sair</button></div>
+    <section>
+     <h4>Publicar notícia</h4>
+     <form id="newsForm" class="admin-grid">
+      <input class="full" id="newsTitle" maxlength="100" placeholder="Título da notícia" required>
+      <input id="newsImage" type="url" placeholder="Link da imagem (opcional)">
+      <input id="newsLink" type="url" placeholder="Link externo (opcional)">
+      <textarea class="full" id="newsText" maxlength="5000" placeholder="Conteúdo da notícia" required></textarea>
+      <label class="full" style="display:flex;align-items:center;gap:8px;font-size:14px"><input id="newsPinned" type="checkbox" style="width:18px;height:18px"> Fixar notícia no topo</label>
+      <button class="btn prime full" type="submit">Publicar notícia</button>
+      <button class="btn full" id="newsCancelEdit" type="button" hidden>Cancelar edição</button>
+     </form>
+     <ul class="admin-list" id="adminNewsList"></ul>
+    </section>
+    <section style="margin-top:22px">
+     <h4>Repositórios visíveis na área de trabalho</h4>
+     <p class="admin-note">Marque os aplicativos que devem aparecer neste navegador. Novos repositórios ficam visíveis por padrão.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="reposAll" type="button">Marcar todos</button><button class="btn" id="reposNone" type="button">Desmarcar todos</button></div>
+     <div class="repo-list" id="adminRepoList"></div>
+    </section>
+    <p class="admin-note">Limitação do armazenamento local: esta administração não sincroniza as notícias nem as permissões com outros dispositivos ou navegadores. Para controle compartilhado e proteção real de acesso, será necessário um servidor com autenticação e banco de dados.</p>
+   </div>
+  </div>
+ </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="undo">Desfazer</button></div>
 
 <script>
@@ -461,7 +549,7 @@ const render=()=>{
   const term=q.value.trim().toLowerCase();
   zones.innerHTML=AREAS.map(a=>{
     if(a.id==='novos'&&!layout.novos.some(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)))return '';
-    const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
+    const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&repoIsVisible(id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
     const icons=ids.map(id=>{const x=byId[id];return `<a class="app" draggable="true" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
       <span class="ic"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg></span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
@@ -713,7 +801,10 @@ const syncRepos=async(force)=>{
     if(!list.length)return;
     const before=new Set(Object.keys(byId));
     store.set('repos',{t:Date.now(),list});
-    applyRepos(list);fixLayout();store.set('layout',layout);render();
+    applyRepos(list);fixLayout();
+    const repoAllowed=repoVisibility();
+    if(Array.isArray(repoAllowed)){const merged=[...new Set([...repoAllowed,...list])];store.set('repoVisibility',merged)}
+    store.set('layout',layout);render();
     const added=list.filter(n=>!before.has(n));
     if(added.length&&c)showToast(added.length===1?`Novo app: "${byId[added[0]].name}". Arraste para a área certa.`:`${added.length} apps novos na área "Novos".`,false);
   }catch(e){}
@@ -765,6 +856,102 @@ document.getElementById('openFiles').addEventListener('click',openW);
 document.getElementById('close').addEventListener('click',closeW);
 win.addEventListener('click',e=>{if(e.target===win)closeW()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(win.classList.contains('open'))closeW();document.querySelectorAll('.win.open').forEach(w=>w.classList.remove('open'))}if(e.key==='/'&&document.activeElement!==q&&!win.classList.contains('open')){e.preventDefault();q.focus()}});
+
+// ---- Canal de notícias e administração (armazenamento local) ----
+const newsPanel=document.getElementById('newsPanel');
+const newsTab=document.getElementById('newsTab');
+const newsFloat=document.getElementById('newsFloat');
+const winAdmin=document.getElementById('winAdmin');
+let newsItems=store.get('newsItems',[]);
+if(!Array.isArray(newsItems))newsItems=[];
+let editingNewsId=null;
+let adminSession=false;
+const adminCredential=()=>store.get('adminCredential',null);
+const repoVisibility=()=>store.get('repoVisibility',null);
+function repoIsVisible(id){const v=repoVisibility();return !Array.isArray(v)||v.includes(id)}
+const safeHttpUrl=value=>{try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
+const dateNews=value=>new Date(value).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const renderNews=()=>{
+ const visible=newsItems.filter(n=>n&&n.active!==false).sort((a,b)=>(Number(!!b.pinned)-Number(!!a.pinned))||String(b.created||'').localeCompare(String(a.created||'')));
+ document.getElementById('newsList').innerHTML=visible.length?visible.map(n=>{
+  const img=safeHttpUrl(n.image||''),link=safeHttpUrl(n.link||'');
+  return `<article class="news-card">${img?`<img src="${esc(img)}" alt="">`:''}<div class="news-meta">${n.pinned?'📌 Destaque · ':''}${esc(dateNews(n.created||Date.now()))}</div><h4>${esc(n.title||'')}</h4><p>${esc(n.text||'')}</p>${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Saiba mais ↗</a>`:''}</article>`;
+ }).join(''):'<div class="news-empty">Ainda não há notícias publicadas.</div>';
+};
+const showNews=open=>{
+ document.body.classList.toggle('news-open',open);
+ newsTab.setAttribute('aria-expanded',String(open));
+ if(open){setMail(false);renderNews()}
+};
+newsTab.addEventListener('click',()=>showNews(!document.body.classList.contains('news-open')));
+newsFloat.addEventListener('click',()=>showNews(false));
+document.getElementById('newsClose').addEventListener('click',()=>showNews(false));
+document.getElementById('newsAdminOpen').addEventListener('click',()=>{winAdmin.classList.add('open');renderAdminAuth()});
+document.getElementById('adminTab').addEventListener('click',()=>{winAdmin.classList.add('open');renderAdminAuth()});
+function renderAdminAuth(){
+ const configured=!!adminCredential();
+ document.getElementById('adminAuth').hidden=adminSession;
+ document.getElementById('adminWork').hidden=!adminSession;
+ document.getElementById('adminAuthIntro').textContent=configured?'Entre com o e-mail e a senha cadastrados para administrar este painel.':'Primeiro acesso: cadastre o e-mail e a senha que serão usados como administrador neste navegador.';
+ document.getElementById('adminAuthSubmit').textContent=configured?'Entrar':'Cadastrar administrador';
+ document.getElementById('adminPassword').autocomplete=configured?'current-password':'new-password';
+ document.getElementById('adminAuthHelp').textContent='A senha deve ter pelo menos 8 caracteres. O cadastro fica neste navegador.';
+ if(adminSession){document.getElementById('adminWho').textContent=adminCredential()?.email||'Administrador';renderAdminNews();renderAdminRepos()}
+}
+async function digestPassword(password){
+ const bytes=new TextEncoder().encode(password);
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+document.getElementById('adminLogin').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const email=document.getElementById('adminEmail').value.trim().toLowerCase();
+ const password=document.getElementById('adminPassword').value;
+ const saved=adminCredential();
+ if(!email||password.length<8){alert('Informe um e-mail válido e uma senha com pelo menos 8 caracteres.');return}
+ const hash=await digestPassword(password);
+ if(!saved){
+  store.set('adminCredential',{email,hash});
+  adminSession=true;document.getElementById('adminPassword').value='';
+  renderAdminAuth();return;
+ }
+ if(saved.email===email&&saved.hash===hash){
+  adminSession=true;document.getElementById('adminPassword').value='';renderAdminAuth();
+ }else alert('E-mail ou senha incorretos.');
+});
+document.getElementById('adminLogout').addEventListener('click',()=>{adminSession=false;renderAdminAuth()});
+document.getElementById('newsForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!adminSession)return;
+ const item={id:editingNewsId||('n'+Date.now().toString(36)),title:document.getElementById('newsTitle').value.trim(),text:document.getElementById('newsText').value.trim(),image:safeHttpUrl(document.getElementById('newsImage').value.trim()),link:safeHttpUrl(document.getElementById('newsLink').value.trim()),pinned:document.getElementById('newsPinned').checked,created:editingNewsId?(newsItems.find(n=>n.id===editingNewsId)?.created||new Date().toISOString()):new Date().toISOString(),active:true};
+ if(!item.title||!item.text){alert('Preencha o título e o conteúdo.');return}
+ if(editingNewsId)newsItems=newsItems.map(n=>n.id===editingNewsId?item:n);else newsItems.unshift(item);
+ store.set('newsItems',newsItems);e.target.reset();editingNewsId=null;document.getElementById('newsCancelEdit').hidden=true;document.querySelector('#newsForm button[type=submit]').textContent='Publicar notícia';renderNews();renderAdminNews();
+});
+function renderAdminNews(){
+ const el=document.getElementById('adminNewsList');
+ el.innerHTML=newsItems.length?newsItems.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).map(n=>`<li><span><b>${esc(n.title)}</b><br><small>${n.pinned?'Fixada · ':''}${esc(dateNews(n.created))}</small></span><button type="button" data-news-edit="${esc(n.id)}">Editar</button><button type="button" data-news-delete="${esc(n.id)}" aria-label="Excluir notícia">✕</button></li>`).join(''):'<li>Não há notícias cadastradas.</li>';
+}
+document.getElementById('adminNewsList').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-news-edit]'),del=e.target.closest('[data-news-delete]');
+ if(edit){const n=newsItems.find(x=>x.id===edit.dataset.newsEdit);if(!n)return;editingNewsId=n.id;document.getElementById('newsTitle').value=n.title||'';document.getElementById('newsText').value=n.text||'';document.getElementById('newsImage').value=n.image||'';document.getElementById('newsLink').value=n.link||'';document.getElementById('newsPinned').checked=!!n.pinned;document.getElementById('newsCancelEdit').hidden=false;document.querySelector('#newsForm button[type=submit]').textContent='Salvar alterações';document.getElementById('newsTitle').focus()}
+ if(del&&confirm('Excluir esta notícia?')){newsItems=newsItems.filter(x=>x.id!==del.dataset.newsDelete);store.set('newsItems',newsItems);renderNews();renderAdminNews()}
+});
+document.getElementById('newsCancelEdit').addEventListener('click',()=>{editingNewsId=null;document.getElementById('newsForm').reset();document.getElementById('newsCancelEdit').hidden=true;document.querySelector('#newsForm button[type=submit]').textContent='Publicar notícia'});
+function renderAdminRepos(){
+ const ids=Object.keys(byId).sort((a,b)=>byId[a].name.localeCompare(byId[b].name,'pt'));
+ document.getElementById('adminRepoList').innerHTML=ids.map(id=>`<label class="repo-toggle"><input type="checkbox" data-repo="${esc(id)}" ${repoIsVisible(id)?'checked':''}><span>${esc(byId[id].name)}</span></label>`).join('');
+}
+function saveRepoVisibility(){
+ const selected=[...document.querySelectorAll('#adminRepoList [data-repo]:checked')].map(x=>x.dataset.repo);
+ store.set('repoVisibility',selected);render();
+}
+document.getElementById('adminRepoList').addEventListener('change',e=>{if(e.target.matches('[data-repo]'))saveRepoVisibility()});
+document.getElementById('reposAll').addEventListener('click',()=>{store.set('repoVisibility',Object.keys(byId));renderAdminRepos();render()});
+document.getElementById('reposNone').addEventListener('click',()=>{store.set('repoVisibility',[]);renderAdminRepos();render()});
+document.querySelectorAll('#winAdmin [data-close]').forEach(b=>b.addEventListener('click',()=>winAdmin.classList.remove('open')));
+winAdmin.addEventListener('click',e=>{if(e.target===winAdmin)winAdmin.classList.remove('open')});
+renderNews();
+
 }
 </script>
 </body>
