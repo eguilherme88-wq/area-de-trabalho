@@ -54,15 +54,17 @@ button,input{font:inherit;color:inherit}
 @media(max-width:700px){.itab .hs{display:none}}
 .ihero{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 /* painel Gmail retrátil */
-.mail{position:fixed;top:0;right:0;bottom:0;width:min(340px,100%);z-index:8;background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 40px -24px rgba(0,0,0,.4);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
-body.mail-open .mail{transform:none}
-@media(min-width:1100px){body.mail-open{padding-right:340px}body.mail-open .bar{padding-right:max(3vw,14px)}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(340px,100%);z-index:8;background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 40px -24px rgba(0,0,0,.4);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+body.mail-open .mail,body.notes-open .notes{transform:none}
+@media(min-width:1100px){body.mail-open,body.notes-open{padding-right:340px}}
 body{transition:padding-right .25s ease}
-.mtab{position:fixed;right:0;top:50%;z-index:9;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:14px 0 0 14px;border:1px solid var(--line);border-right:0;background:var(--bar);backdrop-filter:blur(10px);cursor:pointer;font-weight:700;font-size:13px;transition:right .25s ease;box-shadow:-6px 0 18px -10px rgba(0,0,0,.35)}
+.rtabs{position:fixed;right:0;top:50%;z-index:9;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;transition:right .25s ease}
+body.mail-open .rtabs,body.notes-open .rtabs{right:min(340px,100%)}
+.mtab{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:14px 0 0 14px;border:1px solid var(--line);border-right:0;background:var(--bar);backdrop-filter:blur(10px);cursor:pointer;font-weight:700;font-size:13px;box-shadow:-6px 0 18px -10px rgba(0,0,0,.35)}
 .mtab span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .mtab svg{width:22px;height:22px}
-body.mail-open .mtab{right:min(340px,100%)}
-@media(max-width:600px){body.mail-open .mtab{right:calc(100% - 44px)}}
+.mtab[aria-expanded=true]{background:var(--bg);border-color:var(--teal)}
+@media(max-width:600px){body.mail-open .rtabs,body.notes-open .rtabs{right:calc(100% - 44px)}}
 .mh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .mh h3{margin:0;flex:1;font-size:18px}
 .mb{padding:14px 16px 24px;overflow:auto;display:grid;gap:14px;align-content:start}
@@ -96,7 +98,7 @@ textarea.mfield{height:110px;padding:10px 12px;resize:vertical}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#1f1f1f;font-weight:700;cursor:pointer;width:100%}
 .gbtn:hover{box-shadow:0 2px 8px rgba(0,0,0,.15)}
 /* logo */
-.logo img{height:34px;max-width:160px;object-fit:contain;display:block;border-radius:6px}
+.logo img{height:40px;max-width:200px;object-fit:contain;display:block;border-radius:6px}
 #logoMark{display:flex}
 /* tamanhos de ícone */
 body.v-small .icons{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:2px}
@@ -202,12 +204,102 @@ form.add .full{grid-column:1/-1}
 @media(max-width:1600px){.clock{display:none}}
 @media(max-width:1440px){.bar .btn span{display:none}.bar .btn{padding:0 12px}.bar #inflBtn span{display:inline}}
 @media(max-width:760px){.bar #inflBtn span{display:none}}
+@media(max-width:1900px){body.notes-open .bar #inflBtn span,body.mail-open .bar #inflBtn span{display:none}body.notes-open .bar #inflBtn,body.mail-open .bar #inflBtn{padding:0 12px}}
 @media(max-width:600px){form.add{grid-template-columns:1fr}.btn span{display:none}}
+/* ===== login ===== */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto}
+.gate::before{content:"";position:fixed;inset:0;background:linear-gradient(165deg,transparent 45%,color-mix(in srgb,var(--w1) 40%,transparent));pointer-events:none}
+.gcard{position:relative;width:min(400px,100%);background:var(--zone);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:28px 26px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.glogo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:18px}
+.glogo svg{width:40px;height:40px}.glogo img{height:48px;max-width:220px;object-fit:contain;border-radius:6px;display:block}
+.gcard h1{font-size:24px}
+.gcard form{display:grid;gap:12px}
+.gcard label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.gcard label.chk,.uform label.chk,.nform label.chk{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.gcard .btn{justify-content:center;height:48px}
+.gerr{color:#d1495b;font-size:14px;margin:0;font-weight:600}.gerr:empty{display:none}
+.gok{color:#1f9d6b;font-size:14px;margin:0;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+select.mfield{appearance:auto}
+/* usuário conectado */
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;color:#fff;background:#6b7684;font-style:normal}
+.av.lv-admin{background:#c2410c}.av.lv-master{background:#3b7fd4}.av.lv-user{background:#2f8f80}
+.uchip{padding:0 12px 0 6px}.uchip .av{width:30px;height:30px;font-size:12px}
+.acct small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+#logoMark[title]{cursor:pointer}
+/* usuários e matriz */
+.panel.users{width:min(880px,100%)}
+.utab{margin-top:14px}
+.ulist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.ulist>li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--zone)}
+.ulist>li.off{opacity:.6}
+.ulist .ui{flex:1 1 200px;display:grid}.ulist .ui small{color:var(--mute);font-size:13px}
+.ulist>li.accp{display:grid;gap:10px;background:var(--bg);margin:-2px 0 6px 24px}
+.uform{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--zone);margin-top:12px}
+.uform h4{margin:0}
+.uform .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.uform label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px}
+.pgrid h5{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--mute)}
+.pgrid label{display:flex;align-items:center;gap:8px;min-height:38px;font-size:14px;cursor:pointer}
+.pgrid input,.mx input{width:20px;height:20px;accent-color:var(--teal);cursor:pointer}
+.pgrid input:disabled,.mx input:disabled{cursor:not-allowed;opacity:.55}
+.scroll{overflow-x:auto}
+.mx{width:100%;border-collapse:collapse;font-size:14px}
+.mx th{font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line);text-align:center;white-space:nowrap}
+.mx td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx td small{display:block;color:var(--mute);font-size:12px}
+.mx tr.grp td{font-weight:700;color:var(--mute);font-size:13px;padding-top:18px}
+.mx .fx{color:var(--mute);font-size:13px}
+/* avisos */
+.nlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ncard{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--zone);padding:12px 12px 8px;display:grid;gap:8px}
+.ncard.p-importante{border-left-color:#f2b544}.ncard.p-urgente{border-left-color:#d1495b}
+.ncard.old{opacity:.55}
+.nh{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}.nh b{flex:1 1 150px;font-size:15px;line-height:1.3}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f2b544;color:#3a2a00;text-transform:uppercase;letter-spacing:.03em;line-height:1.6}
+.p-urgente .tag.pr{background:#d1495b;color:#fff}.tag.new{background:var(--teal);color:#06231f}
+.ncard p{margin:0;font-size:14px;overflow-wrap:anywhere}
+.ncard p a{color:inherit;text-decoration:underline}
+.nimg{border:0;padding:0;background:none;cursor:zoom-in;border-radius:10px;overflow:hidden;display:block;width:100%}
+.nimg img{width:100%;max-height:220px;object-fit:cover;display:block}
+.nlink{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:40px;padding:0 14px;border-radius:10px;background:var(--teal);color:#06231f;font-weight:700;font-size:14px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
+.nlink:hover{filter:brightness(1.06)}
+.nmeta{font-size:12px;color:var(--mute)}
+.nact{display:flex;gap:2px;flex-wrap:wrap;margin:-4px 0 -4px -6px}
+.mini.danger:hover{color:#d1495b}
+.nform{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--zone)}
+.nform label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.nform .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nform textarea.mfield{height:100px}
+.nprev{position:relative}.nprev img{width:100%;max-height:160px;object-fit:cover;border-radius:10px;display:block}
+.nprev button{position:absolute;top:6px;right:6px}
+.panel.img{width:min(1100px,100%)}.panel.img img{width:100%;height:auto;display:block;border-radius:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+<div class="gate" id="gate">
+  <div class="gcard">
+    <div class="glogo" id="gLogo"></div>
+    <h1 id="gTitle">Carregando…</h1>
+    <p class="sub" id="gSub"></p>
+    <form id="gForm" hidden>
+      <label id="gNameRow">Seu nome<input class="mfield" id="gName" maxlength="60" autocomplete="name"></label>
+      <label>Usuário<input class="mfield" id="gUser" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Senha<input class="mfield" id="gPass" type="password" required autocomplete="current-password"></label>
+      <label id="gPass2Row">Repita a senha<input class="mfield" id="gPass2" type="password" autocomplete="new-password"></label>
+      <label class="chk" id="gKeepRow"><input type="checkbox" id="gKeep"> Manter conectado neste computador (7 dias)</label>
+      <button class="btn prime" type="submit" id="gGo">Entrar</button>
+      <p class="gerr" id="gErr" role="alert"></p>
+    </form>
+    <p class="hint" style="margin:14px 0 0" id="gHint" hidden>Esqueceu a senha? Peça ao administrador ou a um master para definir uma nova.</p>
+  </div>
+</div>
 <div class="wall" aria-hidden="true">
 <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <defs>
@@ -229,10 +321,12 @@ form.add .full{grid-column:1/-1}
   <button class="btn" id="gearBtn" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="btn" id="editBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span></button>
   <button class="btn" id="hiddenBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Removidos</span> <b id="hiddenCount"></b></button>
+  <button class="btn" id="usersBtn" hidden title="Usuários e acessos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></svg><span>Usuários</span></button>
   <button class="btn prime" id="installBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span>Instalar no PC</span></button>
   <button class="btn" id="inflBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Índices de inflação</span></button>
   <div class="usd" id="usd" title="Cotação do dólar comercial (compra), atualizada a cada minuto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c-.8-1.2-2.4-2-4.5-2-2.5 0-4 1.3-4 3s1.5 2.5 4 3 4 1.5 4 3.3-1.6 3.2-4 3.2c-2.2 0-3.8-.9-4.6-2.2"/></svg><div><b id="usdVal">US$ …</b><small id="usdVar">carregando</small></div></div>
   <div class="clock" id="clock"></div>
+  <button class="btn uchip" id="meBtn" title="Minha conta"><i class="av" id="meAv"></i><span id="meName"></span></button>
 </header>
 
 <main>
@@ -295,8 +389,29 @@ form.add .full{grid-column:1/-1}
   </div>
 </div>
 
-<button class="mtab" id="mailTab" aria-expanded="false" aria-controls="mailPanel" title="Mostrar/ocultar Gmail"><b class="badge" id="mailBadge" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#d93025"/><path d="m3.5 6 8.5 7 8.5-7" stroke="#d93025"/></svg><span>Gmail</span></button>
-<aside class="mail" id="mailPanel" aria-label="Gmail">
+<div class="rtabs">
+<button class="mtab" id="notesTab" aria-expanded="false" aria-controls="notesPanel" title="Mostrar/ocultar avisos"><b class="badge" id="notesBadge" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Avisos</span></button>
+<button class="mtab" id="mailTab" aria-expanded="false" aria-controls="mailPanel" title="Mostrar/ocultar Gmail"><b class="badge" id="mailBadge" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#d93025"/><path d="m3.5 6 8.5 7 8.5-7" stroke="#d93025"/></svg><span>Gmail</span></button></div>
+<aside class="notes drawer" id="notesPanel" aria-label="Avisos">
+  <div class="mh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><h3>Avisos</h3><button class="btn sm prime" id="nNew" type="button" hidden>+ Novo</button><button class="x" id="notesClose" aria-label="Recolher painel de avisos" title="Recolher">›</button></div>
+  <div class="mb" id="notesBody">
+    <form class="nform" id="nForm" hidden>
+      <h4 id="nFormT" style="margin:0;color:var(--ink);font-size:15px">Novo aviso</h4>
+      <label>Título<input class="mfield" name="tt" required maxlength="120"></label>
+      <label>Mensagem<textarea class="mfield" name="bd" maxlength="4000" placeholder="Links colados no texto viram clicáveis"></textarea></label>
+      <div class="nprev" id="nPrev" hidden><img alt="Prévia da figura"><button class="btn sm" type="button" id="nImgDel">Remover</button></div>
+      <div class="row"><label class="btn sm" style="cursor:pointer;display:inline-flex">Enviar figura<input type="file" id="nImgFile" accept="image/*" hidden></label><input class="mfield" name="imgUrl" type="url" placeholder="…ou link da figura" style="flex:1;min-width:120px" aria-label="Link da figura"></div>
+      <label>Link<input class="mfield" name="link" type="text" inputmode="url" placeholder="https://…"></label>
+      <label>Texto do botão do link<input class="mfield" name="linkTxt" maxlength="60" placeholder="Ex.: Ver documento"></label>
+      <div class="g2"><label>Prioridade<select class="mfield" name="prio"><option value="normal">Normal</option><option value="importante">Importante</option><option value="urgente">Urgente</option></select></label>
+      <label>Para<select class="mfield" name="aud"><option value="todos">Todos</option><option value="equipe">Só adm. e masters</option></select></label></div>
+      <div class="g2"><label>Válido até<input class="mfield" name="until" type="date"></label><label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" name="pin"> Fixar no topo</label></div>
+      <div class="row"><button class="btn prime" type="submit">Publicar</button><button class="btn" type="button" id="nCancel">Cancelar</button></div>
+    </form>
+    <ul class="nlist" id="nList"></ul>
+  </div>
+</aside>
+<aside class="mail drawer" id="mailPanel" aria-label="Gmail">
   <div class="mh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#d93025"/><path d="m3.5 6 8.5 7 8.5-7" stroke="#d93025"/></svg><h3>Gmail</h3><button class="x" id="mailClose" aria-label="Recolher painel do Gmail" title="Recolher">›</button></div>
   <div class="mb">
     <form id="acctForm"><label for="acctMail" style="font-weight:600;font-size:14px">Seu e-mail do Gmail</label><input class="mfield" id="acctMail" type="email" placeholder="seunome@gmail.com" autocomplete="email" required><button class="btn" type="submit" style="justify-content:center">Salvar</button></form>
@@ -328,7 +443,7 @@ form.add .full{grid-column:1/-1}
   <div class="panel cfg">
     <div class="ph"><h3 id="cfgt">Configurações</h3><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="pb">
-      <section>
+      <section id="cfgLogo">
         <h4>Logomarca</h4>
         <div class="logorow">
           <div class="logoprev" id="logoPrev"></div>
@@ -339,23 +454,64 @@ form.add .full{grid-column:1/-1}
         <input class="mfield" id="brandInput" type="text" maxlength="40" style="margin-top:6px;max-width:360px" placeholder="Deixe em branco para mostrar só a logo">
         <p class="hint" style="margin:8px 0 0">PNG, JPG ou SVG. A imagem é reduzida e guardada neste navegador.</p>
       </section>
-      <section>
+      <section id="cfgLook">
         <h4>Tema</h4>
         <div class="themes" id="themeList"></div>
         <h4 style="margin-top:16px">Modo</h4>
         <div class="seg" id="modeSeg"><button data-mode="">Automático</button><button data-mode="light">Claro</button><button data-mode="dark">Escuro</button></div>
       </section>
-      <section>
+      <section id="cfgIcons">
         <h4>Ícones</h4>
         <div class="seg" id="viewSeg"><button data-view="">Médio</button><button data-view="small">Pequeno</button><button data-view="list">Lista</button></div>
       </section>
-      <section>
+      <section id="cfgAreas">
         <h4>Áreas</h4>
         <ul class="arealist" id="areaList"></ul>
         <form id="areaAdd" style="display:flex;gap:8px;flex-wrap:wrap"><input class="mfield" id="areaName" type="text" maxlength="40" placeholder="Nome da nova área" style="flex:1;min-width:180px" required><button class="btn prime" type="submit">Criar área</button></form>
         <p class="hint" style="margin:8px 0 0">Ao excluir uma área, os apps dela vão para "Novos". Depois é só arrastá-los para outra área.</p>
       </section>
     </div>
+  </div>
+</div>
+
+<div class="win" id="winUsers" role="dialog" aria-modal="true" aria-labelledby="ut">
+  <div class="panel users">
+    <div class="ph"><h3 id="ut">Usuários e acessos</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="pb">
+      <div class="seg" id="uTabs"><button type="button" data-ut="uList" class="on">Usuários</button><button type="button" data-ut="uMatrix">Matriz de acesso</button><button type="button" data-ut="uData" id="uTabData">Publicar dados</button></div>
+      <div id="uList" class="utab"></div>
+      <div id="uMatrix" class="utab" hidden></div>
+      <div id="uData" class="utab" hidden>
+        <p style="margin-top:0">Usuários, matriz de acesso, avisos, áreas e logomarca ficam guardados neste navegador. Para valerem em outros computadores, publique-os junto com o site:</p>
+        <ol class="steps"><li>Clique em <b>Baixar dados.json</b>.</li><li>Envie o arquivo para o repositório <code>area-de-trabalho</code> no GitHub, na mesma pasta do <code>index.html</code>, substituindo o anterior.</li><li>Depois que o GitHub Pages atualizar (alguns minutos), quem abrir a Área de Trabalho recebe os dados novos.</li></ol>
+        <div class="row"><button class="btn prime" type="button" id="expBtn">Baixar dados.json</button><label class="btn" style="cursor:pointer">Importar dados.json<input type="file" id="impFile" accept="application/json,.json" hidden></label></div>
+        <p class="note" style="margin-top:14px">O dados.json fica público junto com o site. As senhas vão embaralhadas (hash PBKDF2), nunca em texto, mas use senhas fortes. Este login organiza o que cada pessoa vê na Área de Trabalho; ele não tranca os apps em si, que continuam abrindo pelo endereço direto.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win" id="winMe" role="dialog" aria-modal="true" aria-labelledby="met">
+  <div class="panel" style="width:min(440px,100%)">
+    <div class="ph"><h3 id="met">Minha conta</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="pb">
+      <div class="acct" id="meInfo"></div>
+      <form id="pwForm" class="uform"><h4>Trocar senha</h4>
+        <label>Senha atual<input class="mfield" type="password" name="cur" autocomplete="current-password" required></label>
+        <label>Nova senha<input class="mfield" type="password" name="n1" autocomplete="new-password" required></label>
+        <label>Repita a nova senha<input class="mfield" type="password" name="n2" autocomplete="new-password" required></label>
+        <button class="btn prime" type="submit" style="justify-content:center">Salvar nova senha</button>
+        <p id="pwMsg" class="gerr"></p>
+      </form>
+      <button class="btn" type="button" id="logoutBtn" style="width:100%;justify-content:center;margin-top:12px">Sair</button>
+    </div>
+  </div>
+</div>
+
+<div class="win" id="winImg" role="dialog" aria-modal="true" aria-labelledby="imgT">
+  <div class="panel img">
+    <div class="ph"><h3 id="imgT">Figura</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="pb"><img id="imgBig" alt=""></div>
   </div>
 </div>
 
@@ -424,12 +580,80 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // Todos os apps do GitHub Pages (eguilherme88-wq.github.io) dividem o mesmo localStorage.
 // Por isso as chaves usam um prefixo exclusivo, para nunca ler ou apagar dados de outro app.
 const NS='eguilherme88.areaDeTrabalho.v1:';
-const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true}catch(e){return false}}};
 // áreas personalizadas
-{const sa=store.get('areas',null);
+const loadAreas=()=>{const sa=store.get('areas',null);
  if(Array.isArray(sa)&&sa.length){const ok=sa.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string').map(a=>({id:a.id,name:a.name.slice(0,40),c:/^#[0-9a-f]{6}$/i.test(a.c)?a.c:'#56c6b5'}));
-  if(!ok.some(a=>a.id==='novos'))ok.push({id:'novos',name:'Novos',c:'#d99a1e'});AREAS.splice(0,AREAS.length,...ok)}}
+  if(!ok.some(a=>a.id==='novos'))ok.push({id:'novos',name:'Novos',c:'#d99a1e'});AREAS.splice(0,AREAS.length,...ok)}};loadAreas();
 const saveAreas=()=>store.set('areas',AREAS);
+// ---- Configurações: logo, tema, ícones, áreas ----
+const THEMES=[
+ {id:'agua',n:'Verde-água',bg:['#dff1ec','#0c1d1b'],t:'#56c6b5',w:['#56c6b5','#2f8f80','#14544b'],s:'#f2b544'},
+ {id:'oceano',n:'Oceano',bg:['#e2ecf8','#0b1626'],t:'#5b9df0',w:['#6aa6f2','#2f62b3','#14305f'],s:'#ffd27a'},
+ {id:'por',n:'Pôr do sol',bg:['#fbebe2','#1f120f'],t:'#f08a5d',w:['#f6a27a','#c4553a','#6b2622'],s:'#ffd166'},
+ {id:'lavanda',n:'Lavanda',bg:['#eee9f8','#16111f'],t:'#a68be8',w:['#b39ae9','#7656c4','#3b2a6b'],s:'#f7c6e0'},
+ {id:'floresta',n:'Floresta',bg:['#e6efe2','#0f1a10'],t:'#6fbf73',w:['#82c785','#3f8a48','#1d4a25'],s:'#f2d16b'},
+ {id:'areia',n:'Areia',bg:['#f4ede1','#1b1813'],t:'#d6a85c',w:['#e3c08a','#b08442','#5e4520'],s:'#f6e27a'},
+ {id:'grafite',n:'Grafite',bg:['#e9eaec','#141517'],t:'#9aa5b1',w:['#b5bec8','#6b7684','#33393f'],s:'#ff8a3d'},
+ {id:'rosa',n:'Rosa',bg:['#f9e6ee','#1e1117'],t:'#ee7fa8',w:['#f29bbb','#c8507e','#6e2443'],s:'#ffd6a5'}
+];
+const rootEl=document.documentElement;
+const applyTheme=id=>{const t=THEMES.find(x=>x.id===id)||THEMES[0];const st=rootEl.style;
+  st.setProperty('--bg',`light-dark(${t.bg[0]},${t.bg[1]})`);st.setProperty('--teal',t.t);
+  st.setProperty('--w1',t.w[0]);st.setProperty('--w2',t.w[1]);st.setProperty('--w3',t.w[2]);st.setProperty('--sun',t.s);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.w[1])};
+const applyMode=m=>{if(m)rootEl.dataset.theme=m;else delete rootEl.dataset.theme};
+const applyView=v=>{document.body.classList.toggle('v-small',v==='small');document.body.classList.toggle('v-list',v==='list')};
+const logoMark=document.getElementById('logoMark'),defaultLogo=logoMark.innerHTML,brandName=document.getElementById('brandName');
+const applyLogo=()=>{const src=store.get('logo','');
+  logoMark.innerHTML=src&&/^data:image\/(png|jpeg|webp);base64,/.test(src)?`<img src="${src}" alt="Logomarca">`:defaultLogo;
+  const prev=document.getElementById('logoPrev');prev.innerHTML=logoMark.innerHTML};
+const applyBrand=()=>{const b=store.get('brand',null);brandName.textContent=b===null?'eguilherme88':b;brandName.hidden=b==='';document.getElementById('brandInput').value=b===null?'eguilherme88':b};
+applyTheme(store.get('theme','agua'));applyMode(store.get('mode',''));applyView(store.get('view',''));applyLogo();applyBrand();
+
+// ===== Acesso: usuários, senhas e matriz de acesso =====
+const LEVELS={admin:'Administrador',master:'Master',user:'Usuário'};
+const FEATS=[
+ ['organizar','Organizar apps','Arrastar ícones, remover, lixeira e restaurar organização'],
+ ['arquivos','Arquivos','Pasta de links de arquivos na nuvem'],
+ ['inflacao','Índices de inflação',''],
+ ['dolar','Cotação do dólar',''],
+ ['gmail','Painel do Gmail',''],
+ ['aparencia','Aparência','Tema, modo claro/escuro e tamanho dos ícones (só para si)'],
+ ['logo','Logomarca e nome','Trocar a logo do canto esquerdo'],
+ ['areas','Gerenciar áreas','Criar, renomear, colorir e excluir áreas']
+];
+const DEF_MATRIX={master:{organizar:true,arquivos:true,inflacao:true,dolar:true,gmail:true,aparencia:true,logo:true,areas:true},
+ user:{organizar:false,arquivos:true,inflacao:true,dolar:true,gmail:true,aparencia:true,logo:false,areas:false}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let users=store.get('users',[]);if(!Array.isArray(users))users=[];
+let matrix=store.get('matrix',null)||clone(DEF_MATRIX);
+const saveUsers=()=>store.set('users',users),saveMatrix=()=>store.set('matrix',matrix);
+let me=null;
+const permsOf=u=>u.custom&&u.perms?u.perms:(matrix[u.level]||{});
+const pv=(p,k)=>p&&p[k]!==undefined?!!p[k]:k.startsWith('area:');
+const canU=(u,k)=>!!u&&(u.level==='admin'||pv(permsOf(u),k));
+const can=k=>canU(me,k);
+const isMgr=()=>!!me&&(me.level==='admin'||me.level==='master');
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const newSalt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
+const hashPw=async(pw,salt)=>{const e=new TextEncoder();const k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:150000,hash:'SHA-256'},k,256))};
+const setPw=async(u,pw)=>{u.salt=newSalt();u.hash=await hashPw(pw,u.salt)};
+const ustore={get:(k,d)=>store.get('u.'+me.id+'.'+k,d),set:(k,v)=>store.set('u.'+me.id+'.'+k,v)};
+const SESS=NS+'session';
+const getSession=()=>{try{const s=JSON.parse(sessionStorage.getItem(SESS)||localStorage.getItem(SESS)||'null');if(s&&s.exp>Date.now())return s}catch(e){}return null};
+const setSession=(uid,keep)=>{const s=JSON.stringify({uid,exp:Date.now()+(keep?7*864e5:12*36e5)});try{sessionStorage.setItem(SESS,s);if(keep)localStorage.setItem(SESS,s);else localStorage.removeItem(SESS)}catch(e){}};
+const clearSession=()=>{try{sessionStorage.removeItem(SESS);localStorage.removeItem(SESS)}catch(e){}};
+// dados compartilhados (dados.json publicado junto com o site)
+const SHARED=['users','matrix','notices','areas','logo','brand','theme'];
+const applyShared=d=>{for(const k of SHARED)if(d[k]!==undefined)store.set(k,d[k]);store.set('pubT',d.t||Date.now())};
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+
+const boot=()=>{
+const pref=(k,d)=>ustore.get(k,store.get(k,d));
+applyTheme(pref('theme','agua'));applyMode(pref('mode',''));applyView(pref('view',''));
+const show=(id,on)=>{const el=document.getElementById(id);if(el)el.hidden=!on};
 try{for(const k of ['layout','files']){const old=localStorage.getItem('desk.'+k);if(old!==null&&localStorage.getItem(NS+k)===null)localStorage.setItem(NS+k,old);localStorage.removeItem('desk.'+k)}}catch(e){}
 // ---- Lista automática: lê os repositórios públicos com GitHub Pages ----
 const IGNORE=new Set(['area-de-trabalho',USER+'.github.io']);
@@ -459,17 +683,17 @@ const zones=document.getElementById('zones'),q=document.getElementById('q');
 const ghIcon='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></svg>';
 const render=()=>{
   const term=q.value.trim().toLowerCase();
-  zones.innerHTML=AREAS.map(a=>{
+  zones.innerHTML=AREAS.filter(a=>can('area:'+a.id)).map(a=>{
     if(a.id==='novos'&&!layout.novos.some(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)))return '';
     const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
-    const icons=ids.map(id=>{const x=byId[id];return `<a class="app" draggable="true" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
+    const icons=ids.map(id=>{const x=byId[id];return `<a class="app" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
       <span class="ic"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg></span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
       <span class="gh" data-gh="${esc(id)}" title="Ver código no GitHub" role="button" aria-label="Ver código de ${esc(x.name)} no GitHub">${ghIcon}</span></a>`}).join('');
     return `<section class="zone" data-area="${a.id}" style="--c:${a.c}"><div class="zh"><i></i><h2>${esc(a.name)}</h2><span>${ids.length} ${ids.length===1?'app':'apps'}</span></div>
-      <div class="icons">${icons||`<div class="empty">${term?'Nenhum app encontrado':'Arraste apps para cá'}</div>`}</div></section>`;
+      <div class="icons">${icons||`<div class="empty">${term?'Nenhum app encontrado':can('organizar')?'Arraste apps para cá':'Nenhum app nesta área'}</div>`}</div></section>`;
   }).join('');
-  const n=[...hidden].filter(id=>byId[id]).length;document.getElementById('hiddenCount').textContent=n?`(${n})`:'';document.getElementById('hiddenBtn').hidden=!n&&!document.body.classList.contains('edit');
+  const n=[...hidden].filter(id=>byId[id]).length;document.getElementById('hiddenCount').textContent=n?`(${n})`:'';document.getElementById('hiddenBtn').hidden=!can('organizar')||(!n&&!document.body.classList.contains('edit'));
 };
 render();
 q.addEventListener('input',render);
@@ -483,7 +707,7 @@ zones.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){e
   if(document.body.classList.contains('edit')&&e.target.closest('.app')){e.preventDefault();return}
   const g=e.target.closest('[data-gh]');if(g){e.preventDefault();e.stopPropagation();const a=document.createElement('a');a.href=`https://github.com/${USER}/${g.dataset.gh}`;a.target='_blank';a.rel='noopener';a.click()}});
 let dragId=null;
-zones.addEventListener('dragstart',e=>{const el=e.target.closest('.app');if(!el)return;dragId=el.dataset.id;el.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+zones.addEventListener('dragstart',e=>{const el=e.target.closest('.app');if(!el||!can('organizar'))return;dragId=el.dataset.id;el.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
 zones.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
 zones.addEventListener('dragover',e=>{const z=e.target.closest('.zone');if(!z||!dragId)return;e.preventDefault();document.querySelectorAll('.zone.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
 zones.addEventListener('drop',e=>{const z=e.target.closest('.zone');if(!z||!dragId)return;e.preventDefault();
@@ -520,7 +744,7 @@ installBtn.addEventListener('click',async()=>{
   if(deferred){deferred.prompt();try{const r=await deferred.userChoice;if(r.outcome==='accepted'){installBtn.hidden=true;store.set('installed',true)}}catch(e){}deferred=null;return}
   winInstall.classList.add('open')});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.win').classList.remove('open')));
-[winHidden,winInstall,document.getElementById('winInfl'),document.getElementById('winCfg')].forEach(w=>w.addEventListener('click',e=>{if(e.target===w)w.classList.remove('open')}));
+[winHidden,winInstall,...['winInfl','winCfg','winUsers','winMe','winImg'].map(x=>document.getElementById(x))].forEach(w=>w.addEventListener('click',e=>{if(e.target===w)w.classList.remove('open')}));
 // ---- Índices de inflação (Banco Central / SGS) ----
 const INDICES=[
  {k:'IPCA',c:433,f:'IBGE',d:'Inflação oficial do Brasil'},
@@ -576,40 +800,17 @@ document.getElementById('inflBtn').addEventListener('click',()=>{document.getEle
 document.getElementById('inflRefresh').addEventListener('click',()=>loadInfl(true));
 
 // ---- Configurações: logo, tema, ícones, áreas ----
-const THEMES=[
- {id:'agua',n:'Verde-água',bg:['#dff1ec','#0c1d1b'],t:'#56c6b5',w:['#56c6b5','#2f8f80','#14544b'],s:'#f2b544'},
- {id:'oceano',n:'Oceano',bg:['#e2ecf8','#0b1626'],t:'#5b9df0',w:['#6aa6f2','#2f62b3','#14305f'],s:'#ffd27a'},
- {id:'por',n:'Pôr do sol',bg:['#fbebe2','#1f120f'],t:'#f08a5d',w:['#f6a27a','#c4553a','#6b2622'],s:'#ffd166'},
- {id:'lavanda',n:'Lavanda',bg:['#eee9f8','#16111f'],t:'#a68be8',w:['#b39ae9','#7656c4','#3b2a6b'],s:'#f7c6e0'},
- {id:'floresta',n:'Floresta',bg:['#e6efe2','#0f1a10'],t:'#6fbf73',w:['#82c785','#3f8a48','#1d4a25'],s:'#f2d16b'},
- {id:'areia',n:'Areia',bg:['#f4ede1','#1b1813'],t:'#d6a85c',w:['#e3c08a','#b08442','#5e4520'],s:'#f6e27a'},
- {id:'grafite',n:'Grafite',bg:['#e9eaec','#141517'],t:'#9aa5b1',w:['#b5bec8','#6b7684','#33393f'],s:'#ff8a3d'},
- {id:'rosa',n:'Rosa',bg:['#f9e6ee','#1e1117'],t:'#ee7fa8',w:['#f29bbb','#c8507e','#6e2443'],s:'#ffd6a5'}
-];
-const rootEl=document.documentElement;
-const applyTheme=id=>{const t=THEMES.find(x=>x.id===id)||THEMES[0];const st=rootEl.style;
-  st.setProperty('--bg',`light-dark(${t.bg[0]},${t.bg[1]})`);st.setProperty('--teal',t.t);
-  st.setProperty('--w1',t.w[0]);st.setProperty('--w2',t.w[1]);st.setProperty('--w3',t.w[2]);st.setProperty('--sun',t.s);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.w[1])};
-const applyMode=m=>{if(m)rootEl.dataset.theme=m;else delete rootEl.dataset.theme};
-const applyView=v=>{document.body.classList.toggle('v-small',v==='small');document.body.classList.toggle('v-list',v==='list')};
-const logoMark=document.getElementById('logoMark'),defaultLogo=logoMark.innerHTML,brandName=document.getElementById('brandName');
-const applyLogo=()=>{const src=store.get('logo','');
-  logoMark.innerHTML=src&&/^data:image\/(png|jpeg|webp);base64,/.test(src)?`<img src="${src}" alt="Logomarca">`:defaultLogo;
-  const prev=document.getElementById('logoPrev');prev.innerHTML=logoMark.innerHTML};
-const applyBrand=()=>{const b=store.get('brand',null);brandName.textContent=b===null?'eguilherme88':b;brandName.hidden=b==='';document.getElementById('brandInput').value=b===null?'eguilherme88':b};
-applyTheme(store.get('theme','agua'));applyMode(store.get('mode',''));applyView(store.get('view',''));applyLogo();applyBrand();
 const markSeg=(el,attr,val)=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset[attr]===val));
 const renderCfg=()=>{
-  document.getElementById('themeList').innerHTML=THEMES.map(t=>`<button type="button" data-theme-id="${t.id}" class="${t.id===store.get('theme','agua')?'on':''}"><i style="background:linear-gradient(160deg,${t.bg[0]} 0 35%,${t.w[0]} 35% 60%,${t.w[1]} 60% 80%,${t.w[2]} 80%)"></i><span>${esc(t.n)}</span></button>`).join('');
-  markSeg(document.getElementById('modeSeg'),'mode',store.get('mode',''));
-  markSeg(document.getElementById('viewSeg'),'view',store.get('view',''));
+  document.getElementById('themeList').innerHTML=THEMES.map(t=>`<button type="button" data-theme-id="${t.id}" class="${t.id===pref('theme','agua')?'on':''}"><i style="background:linear-gradient(160deg,${t.bg[0]} 0 35%,${t.w[0]} 35% 60%,${t.w[1]} 60% 80%,${t.w[2]} 80%)"></i><span>${esc(t.n)}</span></button>`).join('');
+  markSeg(document.getElementById('modeSeg'),'mode',pref('mode',''));
+  markSeg(document.getElementById('viewSeg'),'view',pref('view',''));
   const areas=AREAS;document.getElementById('areaList').innerHTML=areas.map((a,i)=>`<li data-aid="${esc(a.id)}"><input type="color" value="${esc(a.c)}" aria-label="Cor da área ${esc(a.name)}"><input type="text" value="${esc(a.name)}" maxlength="40" aria-label="Nome da área"><button type="button" class="ibtn" data-move="-1" ${i===0?'disabled':''} aria-label="Subir">▲</button><button type="button" class="ibtn" data-move="1" ${i===areas.length-1?'disabled':''} aria-label="Descer">▼</button>${a.id==='novos'?'<span class="ibtn" title="A área Novos recebe os apps novos e não pode ser excluída" style="display:grid;place-items:center">🔒</span>':`<button type="button" class="ibtn danger" data-del-area aria-label="Excluir área ${esc(a.name)}">✕</button>`}</li>`).join('');
 };
 document.getElementById('gearBtn').addEventListener('click',()=>{renderCfg();document.getElementById('winCfg').classList.add('open')});
-document.getElementById('themeList').addEventListener('click',e=>{const b=e.target.closest('[data-theme-id]');if(!b)return;store.set('theme',b.dataset.themeId);applyTheme(b.dataset.themeId);renderCfg()});
-document.getElementById('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;store.set('mode',b.dataset.mode);applyMode(b.dataset.mode);renderCfg()});
-document.getElementById('viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;store.set('view',b.dataset.view);applyView(b.dataset.view);renderCfg()});
+document.getElementById('themeList').addEventListener('click',e=>{const b=e.target.closest('[data-theme-id]');if(!b)return;ustore.set('theme',b.dataset.themeId);if(me.level==='admin')store.set('theme',b.dataset.themeId);applyTheme(b.dataset.themeId);renderCfg()});
+document.getElementById('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;ustore.set('mode',b.dataset.mode);applyMode(b.dataset.mode);renderCfg()});
+document.getElementById('viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;ustore.set('view',b.dataset.view);applyView(b.dataset.view);renderCfg()});
 document.getElementById('brandInput').addEventListener('input',e=>{store.set('brand',e.target.value.trim());applyBrand()});
 document.getElementById('logoDel').addEventListener('click',()=>{store.set('logo','');applyLogo()});
 document.getElementById('logoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
@@ -631,12 +832,14 @@ document.getElementById('areaAdd').addEventListener('submit',e=>{e.preventDefaul
   AREAS.splice(ni<0?AREAS.length:ni,0,{id,name:name.slice(0,40),c:pal[AREAS.length%pal.length]});layout[id]=[];saveAreas();store.set('layout',layout);inp.value='';render();renderCfg()});
 
 // ---- Painel Gmail ----
+const sideOpen=(which,open)=>{for(const w of ['mail','notes']){const on=w===which?open:(open?false:document.body.classList.contains(w+'-open'));document.body.classList.toggle(w+'-open',on);document.getElementById(w+'Tab').setAttribute('aria-expanded',on)}};
 const mailTab=document.getElementById('mailTab');
-const setMail=open=>{document.body.classList.toggle('mail-open',open);mailTab.setAttribute('aria-expanded',open);store.set('mailOpen',open)};
+const setMail=open=>{sideOpen('mail',open);ustore.set('mailOpen',open)};
 mailTab.addEventListener('click',()=>setMail(!document.body.classList.contains('mail-open')));
 document.getElementById('mailClose').addEventListener('click',()=>setMail(false));
-setMail(store.get('mailOpen',false)&&innerWidth>=1100);
-let acct=store.get('gmail','');
+const GM=can('gmail');
+setMail(GM&&ustore.get('mailOpen',false)&&innerWidth>=1100);
+let acct=ustore.get('gmail','');
 const gbase=()=>'https://mail.google.com/mail/'+(acct?'?authuser='+encodeURIComponent(acct):'');
 const MLINKS=[['Entrada','#inbox','<path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/>'],['Não lidos','#search/is%3Aunread','<circle cx="12" cy="12" r="4" fill="currentColor"/>'],['Com estrela','#starred','<path d="m12 4 2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/>'],['Enviados','#sent','<path d="m3 11 18-7-7 18-2-8z"/>'],['Rascunhos','#drafts','<path d="M4 20h4L19 9l-4-4L4 16z"/>'],['Com anexo','#search/has%3Aattachment','<path d="m20 11-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/>']];
 const renderMail=()=>{
@@ -647,33 +850,33 @@ const renderMail=()=>{
 };
 renderMail();
 const openUrl=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click()};
-document.getElementById('acctForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('acctMail').value.trim();if(!v)return;acct=v;store.set('gmail',acct);renderMail()});
+document.getElementById('acctForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('acctMail').value.trim();if(!v)return;acct=v;ustore.set('gmail',acct);renderMail()});
 document.getElementById('acctEdit').addEventListener('click',()=>{document.getElementById('acctMail').value=acct;acct='';renderMail();document.getElementById('acctMail').focus()});
 document.getElementById('mSearch').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('mQ').value.trim();if(q)openUrl(gbase()+'#search/'+encodeURIComponent(q))});
-const draft=store.get('mailDraft',{});['mTo','mSu','mBody'].forEach(id=>{const el=document.getElementById(id);el.value=draft[id]||'';el.addEventListener('input',()=>{draft[id]=el.value;store.set('mailDraft',draft)})});
+const draft=ustore.get('mailDraft',{});['mTo','mSu','mBody'].forEach(id=>{const el=document.getElementById(id);el.value=draft[id]||'';el.addEventListener('input',()=>{draft[id]=el.value;ustore.set('mailDraft',draft)})});
 document.getElementById('mCompose').addEventListener('submit',e=>{e.preventDefault();
   const p=new URLSearchParams({view:'cm',fs:'1'});if(acct)p.set('authuser',acct);
   const to=document.getElementById('mTo').value.trim(),su=document.getElementById('mSu').value,body=document.getElementById('mBody').value;
   if(to)p.set('to',to);if(su)p.set('su',su);if(body)p.set('body',body);
   openUrl('https://mail.google.com/mail/?'+p.toString());
-  e.target.reset();for(const k in draft)delete draft[k];store.set('mailDraft',draft)});
+  e.target.reset();for(const k in draft)delete draft[k];ustore.set('mailDraft',draft)});
 
 // ---- Leitura dos e-mails (Gmail API, somente leitura) ----
 const GCLIENT='1028562938007-6jfrkjb5t5alki94ledtvh6nt985nvo3.apps.googleusercontent.com';
 const GSCOPE='https://www.googleapis.com/auth/gmail.readonly';
-let gTok=store.get('gtoken',null);if(gTok&&gTok.exp<Date.now()+60000)gTok=null;
+let gTok=ustore.get('gtoken',null);if(gTok&&gTok.exp<Date.now()+60000)gTok=null;
 let tokenClient=null,inboxTimer=null;
 const inboxList=document.getElementById('inboxList'),inboxMsg=document.getElementById('inboxMsg'),mailBadge=document.getElementById('mailBadge');
 const decode=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value};
 const fmtDate=ms=>{const d=new Date(ms),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})};
 const showInboxUi=on=>{document.getElementById('gLogin').hidden=on;document.getElementById('inboxWrap').hidden=!on};
-const gapi=async path=>{const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:'Bearer '+gTok.token}});if(r.status===401){gTok=null;store.set('gtoken',null);throw new Error('auth')}if(!r.ok)throw new Error('http '+r.status);return r.json()};
+const gapi=async path=>{const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:'Bearer '+gTok.token}});if(r.status===401){gTok=null;ustore.set('gtoken',null);throw new Error('auth')}if(!r.ok)throw new Error('http '+r.status);return r.json()};
 const loadInbox=async()=>{
   if(!gTok){showInboxUi(false);mailBadge.hidden=true;return}
   showInboxUi(true);inboxMsg.textContent='Carregando…';
   try{
     const [lab,list,prof]=await Promise.all([gapi('labels/INBOX'),gapi('messages?labelIds=INBOX&maxResults=15'),acct?null:gapi('profile')]);
-    if(prof&&prof.emailAddress){acct=prof.emailAddress;store.set('gmail',acct);renderMail()}
+    if(prof&&prof.emailAddress){acct=prof.emailAddress;ustore.set('gmail',acct);renderMail()}
     const n=lab.messagesUnread||0;mailBadge.textContent=n>99?'99+':n;mailBadge.hidden=!n;
     document.getElementById('inboxTitle').textContent=n?`Caixa de entrada · ${n} não lido${n>1?'s':''}`:'Caixa de entrada';
     const msgs=await Promise.all((list.messages||[]).map(m=>gapi(`messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`)));
@@ -688,18 +891,18 @@ const loadInbox=async()=>{
 };
 const initGis=()=>{if(tokenClient||!window.google?.accounts?.oauth2)return !!tokenClient;
   tokenClient=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:GSCOPE,callback:r=>{
-    if(r&&r.access_token){gTok={token:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};store.set('gtoken',gTok);loadInbox()}
+    if(r&&r.access_token){gTok={token:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};ustore.set('gtoken',gTok);loadInbox()}
     else inboxMsg.textContent='Login cancelado.'},error_callback:()=>{inboxMsg.textContent='A janela de login foi fechada ou bloqueada. Tente de novo.'}});return true};
 document.getElementById('gLogin').addEventListener('click',()=>{
   if(!initGis()){inboxMsg.textContent='Carregando o login do Google… tente de novo em alguns segundos.';return}
-  tokenClient.requestAccessToken({prompt:store.get('gconsent',false)?'':'consent',login_hint:acct||undefined});store.set('gconsent',true)});
+  tokenClient.requestAccessToken({prompt:ustore.get('gconsent',false)?'':'consent',login_hint:acct||undefined});ustore.set('gconsent',true)});
 document.getElementById('gLogout').addEventListener('click',()=>{
   if(gTok&&window.google?.accounts?.oauth2)try{google.accounts.oauth2.revoke(gTok.token,()=>{})}catch(e){}
-  gTok=null;store.set('gtoken',null);store.set('gconsent',false);inboxList.innerHTML='';mailBadge.hidden=true;showInboxUi(false);inboxMsg.textContent='Você saiu. Os e-mails não são mais lidos por esta página.'});
+  gTok=null;ustore.set('gtoken',null);ustore.set('gconsent',false);inboxList.innerHTML='';mailBadge.hidden=true;showInboxUi(false);inboxMsg.textContent='Você saiu. Os e-mails não são mais lidos por esta página.'});
 document.getElementById('inboxRefresh').addEventListener('click',loadInbox);
-loadInbox();
-inboxTimer=setInterval(()=>{if(gTok&&gTok.exp<Date.now()+60000){gTok=null;store.set('gtoken',null)}loadInbox()},2*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gTok)loadInbox()});
+if(GM){loadInbox();
+inboxTimer=setInterval(()=>{if(gTok&&gTok.exp<Date.now()+60000){gTok=null;ustore.set('gtoken',null)}loadInbox()},2*60*1000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gTok&&GM)loadInbox()});
 
 // Busca a lista atualizada no GitHub (no máximo a cada 5 min, para respeitar o limite da API).
 const syncRepos=async(force)=>{
@@ -725,7 +928,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 const clock=document.getElementById('clock'),greet=document.getElementById('greet');
 const tick=()=>{const d=new Date(),h=d.getHours();
   clock.innerHTML=`${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<small>${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})}</small>`;
-  greet.textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+  greet.textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', '+me.name.split(' ')[0]};
 tick();setInterval(tick,15000);
 // cotação do dólar (AwesomeAPI; reserva: open.er-api.com)
 const usdVal=document.getElementById('usdVal'),usdVar=document.getElementById('usdVar');
@@ -739,7 +942,7 @@ const loadUsd=async()=>{
   try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const d=await r.json();usdVal.textContent='US$ 1 = '+brl(d.rates.BRL);usdVar.className='';usdVar.textContent='atualizado hoje';return}catch(e){}
   const c=store.get('usd',null);if(c){usdVal.textContent=c.v;usdVar.textContent='offline · '+c.t}else{usdVal.textContent='Dólar';usdVar.textContent='sem conexão'}
 };
-loadUsd();setInterval(loadUsd,60000);
+if(can('dolar')){loadUsd();setInterval(loadUsd,60000)}
 // files folder
 let files=store.get('files',[
  {name:'Exemplo: Planilha de controle',folder:'Geral',url:'https://drive.google.com/'}
@@ -765,6 +968,204 @@ document.getElementById('openFiles').addEventListener('click',openW);
 document.getElementById('close').addEventListener('click',closeW);
 win.addEventListener('click',e=>{if(e.target===win)closeW()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(win.classList.contains('open'))closeW();document.querySelectorAll('.win.open').forEach(w=>w.classList.remove('open'))}if(e.key==='/'&&document.activeElement!==q&&!win.classList.contains('open')){e.preventDefault();q.focus()}});
+// ===== Minha conta =====
+const meChip=()=>{const av=document.getElementById('meAv');av.textContent=initials(me.name);av.className='av lv-'+me.level;
+  document.getElementById('meName').textContent=me.name.split(' ')[0];document.getElementById('meBtn').title=`${me.name} · ${LEVELS[me.level]}`};
+meChip();
+const winMe=document.getElementById('winMe'),pwForm=document.getElementById('pwForm'),pwMsg=document.getElementById('pwMsg');
+document.getElementById('meBtn').addEventListener('click',()=>{
+  document.getElementById('meInfo').innerHTML=`<span class="av lv-${me.level}">${esc(initials(me.name))}</span><div>${esc(me.name)}<small>${esc(me.login)} · ${LEVELS[me.level]}</small></div>`;
+  pwForm.reset();pwMsg.textContent='';winMe.classList.add('open')});
+document.getElementById('logoutBtn').addEventListener('click',()=>{clearSession();location.reload()});
+pwForm.addEventListener('submit',async e=>{e.preventDefault();const E=pwForm.elements;const bad=t=>{pwMsg.className='gerr';pwMsg.textContent=t};
+  if(await hashPw(E.cur.value,me.salt)!==me.hash)return bad('Senha atual incorreta.');
+  if(E.n1.value.length<6)return bad('A nova senha precisa ter pelo menos 6 caracteres.');
+  if(E.n1.value!==E.n2.value)return bad('As senhas novas não conferem.');
+  await setPw(me,E.n1.value);saveUsers();pwForm.reset();pwMsg.className='gok';pwMsg.textContent='Senha alterada.'});
+
+// ===== Usuários e matriz de acesso =====
+const winUsers=document.getElementById('winUsers'),uList=document.getElementById('uList'),uMatrix=document.getElementById('uMatrix');
+let uEdit=null,uAcc=null,uDel=null;
+const mng=u=>me.level==='admin'||(me.level==='master'&&u.level==='user');
+const activeAdmins=()=>users.filter(u=>u.level==='admin'&&u.active!==false);
+const allPerms=()=>[...FEATS.map(([k,n,d])=>({k,n,d,g:'Funções'})),...AREAS.map(a=>({k:'area:'+a.id,n:a.name,d:'',g:'Áreas visíveis na área de trabalho'}))];
+const permGrid=(p,ok)=>{let g='',out='';for(const x of allPerms()){if(x.g!==g){g=x.g;out+=`<h5>${esc(g)}</h5>`}
+  out+=`<label title="${esc(x.d)}"><input type="checkbox" data-pk="${esc(x.k)}" ${pv(p,x.k)?'checked':''} ${ok(x.k)?'':'disabled'}> ${esc(x.n)}</label>`}return out};
+const userForm=u=>{const self=u&&u.id===me.id,lv=self?[u.level]:me.level==='admin'?['admin','master','user']:['user'];
+  return `<form class="uform" id="uForm" autocomplete="off"><h4>${u?'Editar '+esc(u.name):'Novo usuário'}</h4><div class="g2">
+  <label>Nome<input class="mfield" name="nm" required maxlength="60" value="${esc(u?.name||'')}"></label>
+  <label>Usuário (login)<input class="mfield" name="lg" required maxlength="40" value="${esc(u?.login||'')}" autocapitalize="none" spellcheck="false"></label>
+  <label>Nível<select class="mfield" name="lv" ${self?'disabled':''}>${lv.map(l=>`<option value="${l}" ${(u?u.level:'user')===l?'selected':''}>${LEVELS[l]}</option>`).join('')}</select></label>
+  <label>${u?'Nova senha (em branco mantém a atual)':'Senha (mínimo 6 caracteres)'}<input class="mfield" type="password" name="pw" ${u?'':'required'} autocomplete="new-password"></label></div>
+  <div class="row"><button class="btn prime" type="submit">Salvar</button><button class="btn" type="button" data-ucancel>Cancelar</button></div><p class="gerr" id="uErr"></p></form>`};
+const accPanel=u=>`<li class="accp" data-uid="${esc(u.id)}"><label class="chk" style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer"><input type="checkbox" data-ucustom ${u.custom?'checked':''} style="width:20px;height:20px;accent-color:var(--teal)"> Acesso personalizado para ${esc(u.name)}</label>
+  <p class="hint" style="margin:0">${u.custom?'Marque o que esta pessoa pode ver e usar. Cada mudança é salva na hora.'+(me.level==='master'?' Você só libera o que também tem.':''):`Desmarcado: segue o padrão do nível ${LEVELS[u.level]}, definido na aba Matriz de acesso.`}</p>
+  <div class="pgrid">${permGrid(permsOf(u),k=>u.custom&&(me.level==='admin'||can(k)))}</div></li>`;
+const renderUsers=()=>{
+  const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,order={admin:0,master:1,user:2};
+  const list=[...users].sort((a,b)=>order[a.level]-order[b.level]||a.name.localeCompare(b.name,'pt'));
+  uList.innerHTML=`<div class="row"><button class="btn prime" type="button" data-unew>+ Novo usuário</button><span class="hint" style="margin:0">${me.level==='master'?'Como Master, você cria e gerencia apenas contas de nível Usuário.':'O Administrador tem todos os acessos e define o de Masters e Usuários.'}</span></div>
+  ${uEdit?userForm(ed):''}
+  <ul class="ulist">${list.map(u=>{const off=u.active===false,m=mng(u),self=u.id===me.id;
+    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${esc(initials(u.name))}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.login)} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?' · acesso personalizado':' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
+    ${m?`<button class="btn sm" type="button" data-uedit>Editar</button>${u.level!=='admin'?`<button class="btn sm ${uAcc===u.id?'on':''}" type="button" data-uacc aria-expanded="${uAcc===u.id}">Acessos</button>`:''}${self?'':`<button class="btn sm" type="button" data-utog>${off?'Ativar':'Desativar'}</button>${uDel===u.id?'<button class="btn sm" type="button" data-udel style="color:#d1495b">Confirmar exclusão</button>':`<button class="del" type="button" data-udel title="Excluir" aria-label="Excluir ${esc(u.name)}">✕</button>`}`}`:''}</li>${uAcc===u.id&&m&&u.level!=='admin'?accPanel(u):''}`}).join('')}</ul>`;
+};
+const focusForm=()=>{const f=uList.querySelector('[name=nm]');if(f){f.focus();f.scrollIntoView({block:'nearest'})}};
+uList.addEventListener('click',e=>{
+  if(e.target.closest('[data-unew]')){uEdit='new';uAcc=uDel=null;renderUsers();focusForm();return}
+  if(e.target.closest('[data-ucancel]')){uEdit=null;renderUsers();return}
+  const li=e.target.closest('[data-uid]');if(!li)return;const u=users.find(x=>x.id===li.dataset.uid);if(!u||!mng(u))return;
+  if(e.target.closest('[data-uedit]')){uEdit=u.id;uAcc=uDel=null;renderUsers();focusForm();return}
+  if(e.target.closest('[data-uacc]')){uAcc=uAcc===u.id?null:u.id;uEdit=uDel=null;renderUsers();return}
+  if(e.target.closest('[data-utog]')&&u.id!==me.id){u.active=u.active===false;saveUsers();renderUsers();return}
+  if(e.target.closest('[data-udel]')&&u.id!==me.id){if(uDel!==u.id){uDel=u.id;renderUsers();return}
+    users=users.filter(x=>x.id!==u.id);saveUsers();uDel=null;if(uAcc===u.id)uAcc=null;renderUsers();showToast(`Usuário "${u.name}" excluído.`,false)}});
+uList.addEventListener('change',e=>{const li=e.target.closest('[data-uid]');if(!li)return;const u=users.find(x=>x.id===li.dataset.uid);if(!u||!mng(u)||u.level==='admin')return;
+  if(e.target.matches('[data-ucustom]')){u.custom=e.target.checked;if(u.custom&&(!u.perms||!Object.keys(u.perms).length))u.perms={...(matrix[u.level]||{})};saveUsers();renderUsers();return}
+  const k=e.target.dataset.pk;if(k&&u.custom&&(me.level==='admin'||can(k))){u.perms={...u.perms,[k]:e.target.checked};saveUsers()}});
+uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.elements,err=document.getElementById('uErr'),bad=t=>{err.textContent=t};
+  const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,self=ed&&ed.id===me.id;
+  const name=E.nm.value.trim(),login=E.lg.value.trim().toLowerCase(),pw=E.pw.value,level=self?ed.level:E.lv.value;
+  if(!name)return bad('Informe o nome.');
+  if(!/^[a-z0-9._-]{3,40}$/.test(login))return bad('Usuário: de 3 a 40 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado.');
+  if(users.some(u=>u.login===login&&u!==ed))return bad('Já existe alguém com esse usuário.');
+  if(!self&&!(me.level==='admin'?['admin','master','user']:['user']).includes(level))return bad('Você não pode criar esse nível.');
+  if((!ed||pw)&&pw.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
+  if(ed&&ed.level==='admin'&&level!=='admin'&&activeAdmins().filter(x=>x!==ed).length<1)return bad('Precisa haver pelo menos um administrador ativo.');
+  const u=ed||{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),active:true,custom:false,perms:{},t:Date.now()};
+  if(ed&&ed.level!==level){u.custom=false;u.perms={}}
+  u.name=name;u.login=login;u.level=level;if(pw)await setPw(u,pw);if(!ed)users.push(u);
+  saveUsers();uEdit=null;renderUsers();if(u===me)meChip();showToast(ed?'Usuário atualizado.':`Usuário "${name}" criado.`,false)});
+const renderMatrix=()=>{const A=me.level==='admin';let g='',rows='';
+  for(const x of allPerms()){if(x.g!==g){g=x.g;rows+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
+    const cell=(lv,ok)=>`<td><input type="checkbox" data-mx="${lv}" data-pk="${esc(x.k)}" ${pv(matrix[lv],x.k)?'checked':''} ${ok?'':'disabled'} aria-label="${esc(x.n)}: ${LEVELS[lv]}"></td>`;
+    rows+=`<tr><td>${esc(x.n)}${x.d?`<small>${esc(x.d)}</small>`:''}</td><td><input type="checkbox" checked disabled aria-label="${esc(x.n)}: Administrador"></td>${cell('master',A)}${cell('user',A||can(x.k))}</tr>`}
+  rows+=`<tr class="grp"><td colspan="4">Fixos por nível</td></tr><tr><td>Publicar avisos</td><td class="fx">Sim</td><td class="fx">Sim</td><td class="fx">Não</td></tr><tr><td>Gerenciar usuários e acessos</td><td class="fx">Todos</td><td class="fx">Só Usuários</td><td class="fx">Não</td></tr>`;
+  uMatrix.innerHTML=`<p class="hint" style="margin:0 0 10px">${A?'Defina o que Masters e Usuários podem ver e usar. O Administrador sempre tem todos os acessos.':'Como Master, você define apenas o acesso de Usuários, e só pode liberar o que você mesmo tem.'} Quem tiver “acesso personalizado” na aba Usuários não segue esta matriz.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>Acesso</th><th>Administrador</th><th>Master</th><th>Usuário</th></tr></thead><tbody>${rows}</tbody></table></div>${A?'<button class="btn" type="button" id="mxReset" style="margin-top:12px">Restaurar padrão</button>':''}`};
+uMatrix.addEventListener('change',e=>{const lv=e.target.dataset.mx,k=e.target.dataset.pk;if(!lv||!k)return;
+  if(lv==='master'&&me.level!=='admin'||lv==='user'&&me.level!=='admin'&&!can(k)){renderMatrix();return}
+  matrix[lv]={...matrix[lv],[k]:e.target.checked};saveMatrix()});
+uMatrix.addEventListener('click',e=>{if(e.target.id==='mxReset'&&me.level==='admin'){matrix=clone(DEF_MATRIX);saveMatrix();renderMatrix();showToast('Matriz de acesso restaurada.',false)}});
+const uTabs=document.getElementById('uTabs');
+const uTab=id=>{for(const b of uTabs.querySelectorAll('[data-ut]')){b.classList.toggle('on',b.dataset.ut===id);show(b.dataset.ut,b.dataset.ut===id)}};
+uTabs.addEventListener('click',e=>{const b=e.target.closest('[data-ut]');if(b)uTab(b.dataset.ut)});
+document.getElementById('usersBtn').addEventListener('click',()=>{if(!isMgr())return;uEdit=uAcc=uDel=null;show('uTabData',me.level==='admin');renderUsers();renderMatrix();uTab('uList');winUsers.classList.add('open')});
+document.getElementById('expBtn').addEventListener('click',()=>{if(me.level!=='admin')return;const t=Date.now();
+  const d={app:'area-de-trabalho',v:1,t,users,matrix,notices:store.get('notices',[]),areas:AREAS,logo:store.get('logo',''),brand:store.get('brand',null),theme:store.get('theme','agua')};
+  store.set('pubT',t);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='dados.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);showToast('dados.json baixado. Envie para o repositório no GitHub.',false)});
+document.getElementById('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||me.level!=='admin')return;
+  f.text().then(t=>{const d=JSON.parse(t);if(!d||d.app!=='area-de-trabalho'||!Array.isArray(d.users)||!d.users.some(u=>u.level==='admin'&&u.active!==false))throw 0;applyShared(d);location.reload()})
+  .catch(()=>showToast('Arquivo inválido. Use um dados.json baixado por esta página.',false))});
+
+// ===== Avisos =====
+let notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];
+const nList=document.getElementById('nList'),nForm=document.getElementById('nForm'),nBadge=document.getElementById('notesBadge'),nPrev=document.getElementById('nPrev');
+let nEdit=null,nDel=null,nImg='';const seen=new Set(ustore.get('seen',[]));
+const todayL=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const isOld=n=>!!n.until&&n.until<todayL();
+const visN=()=>notices.filter(n=>(n.aud!=='equipe'||isMgr())&&(isMgr()||!isOld(n))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
+const canEditN=n=>me.level==='admin'||(me.level==='master'&&n.byId===me.id);
+const safeUrl=u=>/^https?:\/\/\S+$/i.test(u||'')?u:'';
+const safeImg=u=>/^(https?:\/\/\S+|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/i.test(u||'')?u:'';
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Abrir link'}};
+const dBR=d=>d.split('-').reverse().join('/');
+const fmtN=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const linkify=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>{const m=u.match(/[.,;:!?)]+$/),tail=m?m[0]:'';u=tail?u.slice(0,-tail.length):u;return `<a href="${u}" target="_blank" rel="noopener">${u}</a>${tail}`}).replace(/\n/g,'<br>');
+const unseenN=()=>visN().filter(n=>!isOld(n)&&!seen.has(n.id)).length;
+const nBadgeUp=()=>{const c=unseenN();nBadge.textContent=c>99?'99+':c;nBadge.hidden=!c};
+const renderNotes=()=>{const L=visN();
+  nList.innerHTML=L.length?L.map(n=>{const img=safeImg(n.img),link=safeUrl(n.link),old=isOld(n),nw=!old&&!seen.has(n.id);
+    return `<li class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}${old?' old':''}" data-nid="${esc(n.id)}"><div class="nh">${n.pin?'<span title="Fixado no topo">📌</span>':''}<b>${esc(n.title)}</b>${n.prio==='urgente'?'<span class="tag pr">Urgente</span>':n.prio==='importante'?'<span class="tag pr">Importante</span>':''}${nw?'<span class="tag new">Novo</span>':''}</div>
+    ${img?`<button class="nimg" type="button" data-zoom aria-label="Ampliar figura"><img src="${esc(img)}" alt="" loading="lazy"></button>`:''}
+    ${n.body?`<p>${linkify(n.body)}</p>`:''}
+    ${link?`<a class="nlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.linkTxt||hostOf(link))} <span aria-hidden="true">↗</span></a>`:''}
+    <small class="nmeta">${esc(n.by||'')} · ${esc(fmtN(n.t))}${n.until?` · ${old?'expirou em':'até'} ${esc(dBR(n.until))}`:''}${n.aud==='equipe'?' · só adm. e masters':''}</small>
+    ${canEditN(n)?`<div class="nact"><button class="mini" type="button" data-nedit>editar</button><button class="mini" type="button" data-npin>${n.pin?'desafixar':'fixar no topo'}</button><button class="mini danger" type="button" data-ndel>${nDel===n.id?'confirmar exclusão':'excluir'}</button></div>`:''}</li>`}).join('')
+    :`<li class="hint" style="text-align:center;margin:24px 0">Nenhum aviso no momento.${isMgr()?'<br>Use “+ Novo” para publicar.':''}</li>`;
+  nBadgeUp()};
+const markSeen=()=>{visN().forEach(n=>seen.add(n.id));ustore.set('seen',[...seen].filter(id=>notices.some(n=>n.id===id)));nBadgeUp()};
+const setNotes=open=>{sideOpen('notes',open);ustore.set('notesOpen',open);if(open){renderNotes();markSeen()}};
+document.getElementById('notesTab').addEventListener('click',()=>setNotes(!document.body.classList.contains('notes-open')));
+document.getElementById('notesClose').addEventListener('click',()=>setNotes(false));
+const setPrev=src=>{nImg=src||'';nPrev.hidden=!nImg;const im=nPrev.querySelector('img');if(nImg)im.src=nImg;else im.removeAttribute('src')};
+const openNForm=n=>{nEdit=n?n.id:null;nForm.reset();const E=nForm.elements;document.getElementById('nFormT').textContent=n?'Editar aviso':'Novo aviso';
+  if(n){E.tt.value=n.title;E.bd.value=n.body||'';E.link.value=n.link||'';E.linkTxt.value=n.linkTxt||'';E.prio.value=n.prio||'normal';E.aud.value=n.aud||'todos';E.until.value=n.until||'';E.pin.checked=!!n.pin;if(n.img&&!n.img.startsWith('data:'))E.imgUrl.value=n.img}
+  setPrev(n?n.img:'');nForm.hidden=false;if(!document.body.classList.contains('notes-open'))setNotes(true);document.getElementById('notesBody').scrollTop=0;E.tt.focus()};
+const closeNForm=()=>{nForm.hidden=true;nEdit=null;setPrev('')};
+document.getElementById('nNew').addEventListener('click',()=>openNForm(null));
+document.getElementById('nCancel').addEventListener('click',closeNForm);
+document.getElementById('nImgDel').addEventListener('click',()=>{setPrev('');nForm.elements.imgUrl.value=''});
+nForm.elements.imgUrl.addEventListener('input',e=>setPrev(safeImg(e.target.value.trim())));
+document.getElementById('nImgFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    nForm.elements.imgUrl.value='';setPrev(c.toDataURL('image/jpeg',.82))};
+  img.onerror=()=>{URL.revokeObjectURL(url);showToast('Não foi possível ler essa imagem.',false)};img.src=url});
+nForm.addEventListener('submit',e=>{e.preventDefault();if(!isMgr())return;const E=nForm.elements;
+  let link=E.link.value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  const data={title:E.tt.value.trim(),body:E.bd.value.trim(),img:safeImg(nImg),link:safeUrl(link),linkTxt:E.linkTxt.value.trim(),prio:E.prio.value,aud:E.aud.value,until:E.until.value,pin:E.pin.checked};
+  if(!data.title)return;const before=JSON.stringify(notices);let id=nEdit;
+  if(nEdit){const n=notices.find(x=>x.id===nEdit);if(!n||!canEditN(n))return;Object.assign(n,data,{edited:Date.now()})}
+  else{id='n'+Date.now().toString(36);notices.push({id,...data,by:me.name,byId:me.id,t:Date.now()})}
+  if(!store.set('notices',notices)){notices=JSON.parse(before);showToast('Sem espaço para salvar. Use uma figura menor ou um link de figura.',false);return}
+  seen.add(id);const was=nEdit;closeNForm();renderNotes();markSeen();showToast(was?'Aviso atualizado.':'Aviso publicado.',false)});
+nList.addEventListener('click',e=>{const li=e.target.closest('[data-nid]');if(!li)return;const n=notices.find(x=>x.id===li.dataset.nid);if(!n)return;
+  if(e.target.closest('[data-zoom]')){document.getElementById('imgT').textContent=n.title;document.getElementById('imgBig').src=safeImg(n.img);document.getElementById('winImg').classList.add('open');return}
+  if(!canEditN(n))return;
+  if(e.target.closest('[data-nedit]')){openNForm(n);return}
+  if(e.target.closest('[data-npin]')){n.pin=!n.pin;store.set('notices',notices);renderNotes();return}
+  if(e.target.closest('[data-ndel]')){if(nDel!==n.id){nDel=n.id;renderNotes();return}
+    notices=notices.filter(x=>x!==n);nDel=null;store.set('notices',notices);renderNotes();showToast('Aviso excluído.',false)}});
+addEventListener('storage',e=>{if(e.key===NS+'notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
+show('nNew',isMgr());renderNotes();
+if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true);
+
+// ===== Aplica a matriz de acesso na tela =====
+show('editBtn',can('organizar'));show('reset',can('organizar'));show('openFiles',can('arquivos'));show('inflBtn',can('inflacao'));show('usd',can('dolar'));
+show('mailTab',GM);show('usersBtn',isMgr());
+show('cfgLogo',can('logo'));show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
+show('gearBtn',can('logo')||can('aparencia')||can('areas'));
+if(!can('organizar'))document.querySelector('main .sub').textContent='Seus apps, organizados por área. Clique para abrir.';
+if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEventListener('click',()=>document.getElementById('logoFile').click())}
+render();tick();
+};
+
+// ===== Tela de acesso (login) =====
+const gate=document.getElementById('gate'),gEl=id=>document.getElementById(id);
+let gMode='login',fails=0,lockUntil=0,booted=false;
+const enter=(u,keep)=>{me=u;setSession(u.id,keep);gate.hidden=true;gEl('gForm').reset();if(!booted){booted=true;boot()}};
+const gateMode=m=>{gMode=m;const setup=m==='setup';
+  gEl('gLogo').innerHTML=logoMark.innerHTML+(brandName.hidden?'':`<span>${esc(brandName.textContent)}</span>`);
+  gEl('gTitle').textContent=setup?'Criar administrador':'Entrar';
+  gEl('gSub').textContent=setup?'Primeiro acesso: crie a conta de Administrador. Ela tem todos os acessos e define o acesso de Masters e Usuários.':'Use seu usuário e senha.';
+  gEl('gNameRow').hidden=!setup;gEl('gPass2Row').hidden=!setup;gEl('gKeepRow').hidden=setup;gEl('gHint').hidden=setup;
+  gEl('gGo').textContent=setup?'Criar e entrar':'Entrar';gEl('gPass').autocomplete=setup?'new-password':'current-password';
+  gEl('gForm').hidden=false;gate.hidden=false;gEl(setup?'gName':'gUser').focus()};
+gEl('gForm').addEventListener('submit',async e=>{e.preventDefault();const err=gEl('gErr'),go=gEl('gGo');err.textContent='';
+  if(!window.crypto||!crypto.subtle){err.textContent='Abra a página pelo endereço https:// para usar o login.';return}
+  const login=gEl('gUser').value.trim().toLowerCase(),pw=gEl('gPass').value;
+  if(gMode==='setup'){
+    if(!/^[a-z0-9._-]{3,40}$/.test(login)){err.textContent='Usuário: de 3 a 40 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado.';return}
+    if(pw.length<6){err.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+    if(pw!==gEl('gPass2').value){err.textContent='As senhas não conferem.';return}
+    const u={id:'u'+Date.now().toString(36),name:gEl('gName').value.trim()||login,login,level:'admin',active:true,custom:false,perms:{},t:Date.now()};
+    go.disabled=true;await setPw(u,pw);go.disabled=false;users.push(u);saveUsers();enter(u,false);return}
+  if(Date.now()<lockUntil){err.textContent=`Muitas tentativas. Aguarde ${Math.ceil((lockUntil-Date.now())/1000)} segundos.`;return}
+  go.disabled=true;const u=users.find(x=>x.login===login);const ok=!!u&&await hashPw(pw,u.salt)===u.hash;go.disabled=false;
+  if(!ok){if(++fails>=5){lockUntil=Date.now()+30000;fails=0}err.textContent='Usuário ou senha incorretos.';gEl('gPass').value='';gEl('gPass').focus();return}
+  if(u.active===false){err.textContent='Este usuário está desativado. Fale com o administrador.';return}
+  fails=0;enter(u,gEl('gKeep').checked)});
+const start=async()=>{
+  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),4000);
+    const r=await fetch('dados.json',{cache:'no-store',signal:ctl.signal});clearTimeout(tm);
+    if(r.ok){const d=await r.json();if(d&&d.app==='area-de-trabalho'&&Array.isArray(d.users)&&(d.t||0)>store.get('pubT',0)){applyShared(d);
+      users=store.get('users',[]);if(!Array.isArray(users))users=[];matrix=store.get('matrix',null)||clone(DEF_MATRIX);loadAreas();applyLogo();applyBrand();applyTheme(store.get('theme','agua'))}}}catch(e){}
+  const s=getSession(),u=s&&users.find(x=>x.id===s.uid&&x.active!==false);
+  if(u){me=u;gate.hidden=true;booted=true;boot()}else gateMode(users.length?'login':'setup')};
+start();
 }
 </script>
 </body>
