@@ -34,10 +34,13 @@ service cloud.firestore {
         && (isAdmin() || (isMaster() && resource.data.level == 'user'));
     }
 
-    // Logomarca, nome e tema: lidos até na tela de login.
+    // Logomarcas, nome e tema: lidos até na tela de login.
+    // logo = do Administrador (só ele troca); logoTeam = de Masters e Usuários.
     match /config/public {
       allow read: if true;
-      allow write: if firstSetup() || can('logo');
+      allow create: if firstSetup() || isAdmin();
+      allow update: if isAdmin()
+        || (can('logo') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['logoTeam', 'brand']));
     }
     // Matriz de acesso e áreas.
     match /config/main {

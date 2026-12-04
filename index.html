@@ -436,10 +436,22 @@ select.mfield{appearance:auto}
     <div class="pb">
       <section id="cfgLogo">
         <h4>Logomarca</h4>
-        <div class="logorow">
-          <div class="logoprev" id="logoPrev"></div>
-          <label class="btn" style="cursor:pointer">Enviar imagem<input id="logoFile" type="file" accept="image/*" hidden></label>
-          <button class="btn" id="logoDel" type="button">Remover</button>
+        <div id="logoAdminBox">
+          <p class="hint" style="margin:0 0 6px;font-weight:600">Para o Administrador</p>
+          <div class="logorow">
+            <div class="logoprev" id="logoPrev"></div>
+            <label class="btn" style="cursor:pointer">Enviar imagem<input id="logoFile" data-logo-key="logo" type="file" accept="image/*" hidden></label>
+            <button class="btn" data-logo-del="logo" type="button">Remover</button>
+          </div>
+        </div>
+        <div id="logoTeamBox" style="margin-top:12px">
+          <p class="hint" style="margin:0 0 6px;font-weight:600">Para Masters e Usuários</p>
+          <div class="logorow">
+            <div class="logoprev" id="logoPrevTeam"></div>
+            <label class="btn" style="cursor:pointer">Enviar imagem<input id="logoFileTeam" data-logo-key="logoTeam" type="file" accept="image/*" hidden></label>
+            <button class="btn" data-logo-del="logoTeam" type="button">Remover</button>
+          </div>
+          <p class="hint" style="margin:6px 0 0" id="logoTeamHint">Sem imagem aqui, Masters e Usuários veem a logomarca do Administrador.</p>
         </div>
         <label style="display:block;margin-top:12px;font-weight:600;font-size:14px" for="brandInput">Nome ao lado da logo</label>
         <input class="mfield" id="brandInput" type="text" maxlength="40" style="margin-top:6px;max-width:360px" placeholder="Deixe em branco para mostrar só a logo">
@@ -605,7 +617,7 @@ const cloudDiff=(col,arr)=>{if(!cloudOn)return;const seen=new Set();
   for(const id of [...lastCol[col].keys()])if(!seen.has(id)){lastCol[col].delete(id);F.deleteDoc(F.doc(db,col,id)).catch(cloudErr)}};
 // chave local -> [documento em config, campo, quem pode gravar]
 const CLOUD={areas:['main','areas',()=>can('areas')],matrix:['main','matrix',()=>me.level==='admin'],
-  logo:['public','logo',()=>can('logo')],brand:['public','brand',()=>can('logo')],theme:['public','theme',()=>me.level==='admin'],
+  logo:['public','logo',()=>me.level==='admin'],logoTeam:['public','logoTeam',()=>can('logo')],brand:['public','brand',()=>can('logo')],theme:['public','theme',()=>me.level==='admin'],
   layout:['layout','layout',()=>can('organizar')||can('areas')],hidden:['layout','hidden',()=>can('organizar')],purged:['layout','purged',()=>can('organizar')]};
 const localSet=store.set;
 store.set=(k,v)=>{const ok=localSet(k,v);
@@ -636,9 +648,16 @@ const applyTheme=id=>{const t=THEMES.find(x=>x.id===id)||THEMES[0];const st=root
 const applyMode=m=>{if(m)rootEl.dataset.theme=m;else delete rootEl.dataset.theme};
 const applyView=v=>{document.body.classList.toggle('v-small',v==='small');document.body.classList.toggle('v-list',v==='list')};
 const logoMark=document.getElementById('logoMark'),defaultLogo=logoMark.innerHTML,brandName=document.getElementById('brandName');
-const applyLogo=()=>{const src=store.get('logo','');
-  logoMark.innerHTML=src&&/^data:image\/(png|jpeg|webp);base64,/.test(src)?`<img src="${src}" alt="Logomarca">`:defaultLogo;
-  const prev=document.getElementById('logoPrev');prev.innerHTML=logoMark.innerHTML};
+// logomarca por nível: 'logo' para o Administrador, 'logoTeam' para Masters e Usuários (sem ela, vale a do Administrador)
+const LVKEY=NS+'lastLevel';let viewLevel=null;try{viewLevel=localStorage.getItem(LVKEY)}catch(e){}
+const setViewLevel=l=>{viewLevel=l;try{localStorage.setItem(LVKEY,l)}catch(e){}};
+const okImg=src=>!!src&&/^data:image\/(png|jpeg|webp);base64,/.test(src);
+const logoHtml=src=>okImg(src)?`<img src="${src}" alt="Logomarca">`:defaultLogo;
+const logoKeyFor=l=>l&&l!=='admin'?'logoTeam':'logo';
+const applyLogo=()=>{const adm=store.get('logo',''),team=store.get('logoTeam','');
+  logoMark.innerHTML=logoHtml(logoKeyFor(viewLevel)==='logoTeam'&&okImg(team)?team:adm);
+  document.getElementById('logoPrev').innerHTML=logoHtml(adm);
+  document.getElementById('logoPrevTeam').innerHTML=okImg(team)?logoHtml(team):'<span class="hint" style="margin:0;font-size:12px">Usa a do Admin.</span>'};
 const applyBrand=()=>{const b=store.get('brand',null);brandName.textContent=b===null?'eguilherme88':b;brandName.hidden=b==='';document.getElementById('brandInput').value=b===null?'eguilherme88':b};
 applyTheme(store.get('theme','agua'));applyMode(store.get('mode',''));applyView(store.get('view',''));applyLogo();applyBrand();
 
@@ -863,12 +882,13 @@ document.getElementById('themeList').addEventListener('click',e=>{const b=e.targ
 document.getElementById('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;ustore.set('mode',b.dataset.mode);applyMode(b.dataset.mode);renderCfg()});
 document.getElementById('viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;ustore.set('view',b.dataset.view);applyView(b.dataset.view);renderCfg()});
 document.getElementById('brandInput').addEventListener('input',e=>{store.set('brand',e.target.value.trim());applyBrand()});
-document.getElementById('logoDel').addEventListener('click',()=>{store.set('logo','');applyLogo()});
-document.getElementById('logoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
+document.querySelectorAll('[data-logo-del]').forEach(b=>b.addEventListener('click',()=>{store.set(b.dataset.logoDel,'');applyLogo()}));
+const onLogoFile=e=>{const key=e.target.dataset.logoKey,f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
   const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{const W=img.naturalWidth||320,H=img.naturalHeight||320,max=320,k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);if(store.set('logo',c.toDataURL('image/png'))){applyLogo();showToast('Logomarca atualizada.',false)}else showToast('Não foi possível salvar a logomarca.',false)};
-  img.onerror=()=>{URL.revokeObjectURL(url);showToast('Não foi possível ler essa imagem.',false)};img.src=url});
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);if(store.set(key,c.toDataURL('image/png'))){applyLogo();showToast(key==='logo'?'Logomarca do Administrador atualizada.':'Logomarca de Masters e Usuários atualizada.',false)}else showToast('Não foi possível salvar a logomarca.',false)};
+  img.onerror=()=>{URL.revokeObjectURL(url);showToast('Não foi possível ler essa imagem.',false)};img.src=url};
+document.getElementById('logoFile').addEventListener('change',onLogoFile);document.getElementById('logoFileTeam').addEventListener('change',onLogoFile);
 const areaList=document.getElementById('areaList');
 areaList.addEventListener('input',e=>{const li=e.target.closest('[data-aid]');if(!li)return;const a=AREAS.find(x=>x.id===li.dataset.aid);if(!a)return;
   if(e.target.type==='color')a.c=e.target.value;else a.name=e.target.value.trim()||a.name;saveAreas();render()});
@@ -1147,10 +1167,10 @@ if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true)
 // ===== Aplica a matriz de acesso na tela =====
 show('editBtn',can('organizar'));show('reset',can('organizar'));show('openFiles',can('arquivos'));show('inflBtn',can('inflacao'));show('usd',can('dolar'));
 show('usersBtn',isMgr());
-show('cfgLogo',can('logo'));show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
+show('cfgLogo',can('logo'));show('logoAdminBox',me.level==='admin');show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
 show('gearBtn',can('logo')||can('aparencia')||can('areas'));
 if(!can('organizar'))document.querySelector('main .sub').textContent='Seus apps, organizados por área. Clique para abrir.';
-if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEventListener('click',()=>document.getElementById('logoFile').click())}
+if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEventListener('click',()=>document.getElementById(me.level==='admin'?'logoFile':'logoFileTeam').click())}
 render();tick();
 };
 
@@ -1171,7 +1191,7 @@ const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wro
   'auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Esta conta foi bloqueada.','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.'};
 const authMsg=e=>AUTHMSG[e&&e.code]||'Não foi possível entrar agora. Tente de novo.';
 const applyCfgDoc=(d,data)=>{if(!data)return;
-  for(const k of {main:['areas','matrix'],layout:['layout','hidden','purged'],public:['logo','brand','theme']}[d])if(data[k]!==undefined)localSet(k,data[k]);
+  for(const k of {main:['areas','matrix'],layout:['layout','hidden','purged'],public:['logo','logoTeam','brand','theme']}[d])if(data[k]!==undefined)localSet(k,data[k]);
   if(d==='main'){loadAreas();matrix=store.get('matrix',null)||clone(DEF_MATRIX)}};
 const firstSnap=(ref,cb)=>new Promise(res=>{let first=true;F.onSnapshot(ref,x=>{cb(x);if(first){first=false;res()}},e=>{console.warn(e);if(first){first=false;res()}})});
 const enterCloud=async user=>{if(entering||booted)return;entering=true;try{await enterCloud2(user)}finally{entering=false}};
@@ -1179,11 +1199,11 @@ const enterCloud2=async user=>{
   const ps=await F.getDoc(F.doc(db,'users',user.uid)),pd=ps.data();
   if(!ps.exists()||pd.active!==true||pd.deleted){await A.signOut(auth).catch(()=>{});gateMode('login');
     gateMsg(ps.exists()?'Seu acesso está desativado. Fale com o administrador.':'Seu e-mail não está cadastrado na Área de Trabalho. Fale com o administrador.');return}
-  me={id:user.uid,...pd};
+  me={id:user.uid,...pd};setViewLevel(me.level);applyLogo();
   const uds=await F.getDoc(F.doc(db,'userdata',user.uid)).catch(()=>null);udata=uds&&uds.exists()?uds.data():{};
   await Promise.all([
     firstSnap(F.collection(db,'users'),x=>{users=x.docs.map(d=>({id:d.id,...d.data()}));lastCol.users=new Map(users.map(u=>[u.id,stable(strip(u))]));
-      const m=users.find(u=>u.id===user.uid);if(!m||m.active!==true||m.deleted){if(!m&&x.metadata&&x.metadata.fromCache)return;A.signOut(auth);return}me=m;if(booted)dispatchEvent(new Event('cloudusers'))}),
+      const m=users.find(u=>u.id===user.uid);if(!m||m.active!==true||m.deleted){if(!m&&x.metadata&&x.metadata.fromCache)return;A.signOut(auth);return}me=m;if(m.level!==viewLevel){setViewLevel(m.level);applyLogo()}if(booted)dispatchEvent(new Event('cloudusers'))}),
     firstSnap(isMgr()?F.collection(db,'notices'):F.query(F.collection(db,'notices'),F.where('aud','==','todos')),x=>{const arr=x.docs.map(d=>({id:d.id,...d.data()}));
       lastCol.notices=new Map(arr.map(n=>[n.id,stable(strip(n))]));localSet('notices',arr);if(booted)dispatchEvent(new CustomEvent('storechange',{detail:'notices'}))}),
     firstSnap(F.doc(db,'config','main'),x=>{applyCfgDoc('main',x.data());if(booted)dispatchEvent(new Event('cloudcfg'))}),
@@ -1194,7 +1214,7 @@ const firstSetup=async(user,name)=>{const b=F.writeBatch(db);
   b.set(F.doc(db,'users',user.uid),{name,email:OWNER,level:'admin',active:true,custom:false,perms:{},t:Date.now()});
   b.set(F.doc(db,'config','main'),{matrix:store.get('matrix',null)||clone(DEF_MATRIX),areas:AREAS.map(a=>({...a}))});
   b.set(F.doc(db,'config','layout'),{layout:store.get('layout',null)||{},hidden:store.get('hidden',[]),purged:store.get('purged',[])});
-  b.set(F.doc(db,'config','public'),{ready:true,logo:store.get('logo',''),brand:store.get('brand',null),theme:store.get('theme','agua')});
+  b.set(F.doc(db,'config','public'),{ready:true,logo:store.get('logo',''),logoTeam:store.get('logoTeam',''),brand:store.get('brand',null),theme:store.get('theme','agua')});
   await b.commit();pubReady=true;
   for(const n of store.get('notices',[])){if(!n||!n.id)continue;try{await F.setDoc(F.doc(db,'notices',n.id),{...strip(n),aud:n.aud||'todos',by:n.by||name,byId:user.uid})}catch(e){console.warn(e)}}
   const fl=store.get('files',null);if(fl)try{await F.setDoc(F.doc(db,'userdata',user.uid),{files:fl},{merge:true})}catch(e){}};
