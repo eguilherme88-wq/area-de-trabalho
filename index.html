@@ -251,6 +251,7 @@ select.mfield{appearance:auto}
 .mx th{font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line);text-align:center;white-space:nowrap}
 .mx td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
 .mx th:first-child,.mx td:first-child{text-align:left}
+.pwreset{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mx td small{display:block;color:var(--mute);font-size:12px}
 .mx tr.grp td{font-weight:700;color:var(--mute);font-size:13px;padding-top:18px}
 .mx .fx{color:var(--mute);font-size:13px}
@@ -304,14 +305,15 @@ select.mfield{appearance:auto}
     <p class="sub" id="gSub"></p>
     <form id="gForm" hidden>
       <label id="gNameRow">Seu nome<input class="mfield" id="gName" maxlength="60" autocomplete="name"></label>
-      <label>Usuário<input class="mfield" id="gUser" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>E-mail<input class="mfield" id="gUser" type="email" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label>Senha<input class="mfield" id="gPass" type="password" required autocomplete="current-password"></label>
       <label id="gPass2Row">Repita a senha<input class="mfield" id="gPass2" type="password" autocomplete="new-password"></label>
       <label class="chk" id="gKeepRow"><input type="checkbox" id="gKeep"> Manter conectado neste computador (7 dias)</label>
       <button class="btn prime" type="submit" id="gGo">Entrar</button>
       <p class="gerr" id="gErr" role="alert"></p>
+      <button class="mini" type="button" id="gForgot" style="justify-self:start">Esqueci minha senha</button>
     </form>
-    <p class="hint" style="margin:14px 0 0" id="gHint" hidden>Esqueceu a senha? Peça ao administrador ou a um master para definir uma nova.</p>
+    <p class="hint" style="margin:14px 0 0" id="gHint" hidden>Seu acesso é criado pelo administrador ou por um master.</p>
   </div>
 </div>
 <div class="wall" aria-hidden="true">
@@ -347,7 +349,7 @@ select.mfield{appearance:auto}
   <h1 id="greet">Boa tarde</h1>
   <p class="sub">Seus apps do GitHub, organizados por área. Novos apps do GitHub aparecem sozinhos. Clique para abrir. Arraste um ícone para outra área para reorganizar, ou use <b>Editar</b> para remover apps.</p>
   <div class="zones" id="zones"></div>
-  <p class="hint">A organização fica salva neste navegador. <button class="reset" id="reset">Restaurar organização original</button></p>
+  <p class="hint">A organização fica salva no banco de dados e vale para todos. <button class="reset" id="reset">Restaurar organização original</button></p>
 </main>
 
 <div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="wt">
@@ -464,16 +466,10 @@ select.mfield{appearance:auto}
   <div class="panel users">
     <div class="ph"><h3 id="ut">Usuários e acessos</h3><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="pb">
-      <div class="seg" id="uTabs"><button type="button" data-ut="uList" class="on">Usuários</button><button type="button" data-ut="uMatrix">Matriz de acesso</button><button type="button" data-ut="uData" id="uTabData">Publicar dados</button></div>
+      <div class="seg" id="uTabs"><button type="button" data-ut="uList" class="on">Usuários</button><button type="button" data-ut="uMatrix">Matriz de acesso</button></div>
       <div id="uList" class="utab"></div>
       <div id="uMatrix" class="utab" hidden></div>
-      <div id="uData" class="utab" hidden>
-        <p style="margin-top:0">Usuários, matriz de acesso, avisos, áreas e logomarca ficam guardados neste navegador. Para valerem em outros computadores, publique-os junto com o site:</p>
-        <ol class="steps"><li>Clique em <b>Baixar dados.json</b>.</li><li>Envie o arquivo para o repositório <code>area-de-trabalho</code> no GitHub, na mesma pasta do <code>index.html</code>, substituindo o anterior.</li><li>Depois que o GitHub Pages atualizar (alguns minutos), quem abrir a Área de Trabalho recebe os dados novos.</li></ol>
-        <div class="row"><button class="btn prime" type="button" id="expBtn">Baixar dados.json</button><label class="btn" style="cursor:pointer">Importar dados.json<input type="file" id="impFile" accept="application/json,.json" hidden></label></div>
-        <p class="note" style="margin-top:14px">O dados.json fica público junto com o site. As senhas vão embaralhadas (hash PBKDF2), nunca em texto, mas use senhas fortes. Este login organiza o que cada pessoa vê na Área de Trabalho; ele não tranca os apps em si, que continuam abrindo pelo endereço direto.</p>
       </div>
-    </div>
   </div>
 </div>
 
@@ -585,6 +581,34 @@ if(idb){for(const [k,v] of await idbAll(idb))if(typeof v==='string')mem.set(k,v)
   try{for(const k of ['layout','files']){const o=localStorage.getItem('desk.'+k);if(o!==null){if(!mem.has(k)&&localStorage.getItem(NS+k)===null&&await idbPut(k,o))mem.set(k,o);localStorage.removeItem('desk.'+k)}}
     const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(NS)&&k!==NS+'session')ks.push(k)}
     for(const full of ks){const k=full.slice(NS.length),v=localStorage.getItem(full);if(!mem.has(k)){if(!await idbPut(k,v))continue;mem.set(k,v)}localStorage.removeItem(full)}}catch(e){}}
+
+// ===== Firebase: login e banco de dados =====
+const FBV='12.6.0',OWNER='emoraesguilherme78@gmail.com';
+const FBCFG={apiKey:'AIzaSyDnAL_C0LxS1rKKz7VjQTKTaCwU8tGNPn4',authDomain:'area-de-trabalho-9c11c.firebaseapp.com',projectId:'area-de-trabalho-9c11c',storageBucket:'area-de-trabalho-9c11c.firebasestorage.app',messagingSenderId:'1080611396124',appId:'1:1080611396124:web:66b73c9d57fcc90adc1dd9'};
+let FA=null,A=null,F=null,auth=null,db=null,fbErr=null;
+try{[FA,A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`)));
+  const fbApp=FA.initializeApp(FBCFG);auth=A.getAuth(fbApp);auth.languageCode='pt-BR';
+  try{db=F.initializeFirestore(fbApp,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  catch(e){db=F.initializeFirestore(fbApp,{ignoreUndefinedProperties:true})}
+}catch(e){fbErr=e;console.warn(e)}
+let cloudOn=false,toastFn=null;
+// JSON com chaves em ordem, para comparar documentos sem gravar à toa
+const stable=o=>Array.isArray(o)?'['+o.map(stable).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}':JSON.stringify(o===undefined?null:o);
+const strip=o=>{const c={...o};for(const k of ['id','salt','hash','login'])delete c[k];for(const k in c)if(c[k]===undefined)delete c[k];return c};
+const lastCol={users:new Map(),notices:new Map()};
+const cloudErr=e=>{console.warn(e);toastFn&&toastFn(e&&e.code==='permission-denied'?'Você não tem permissão para salvar isso.':'Não foi possível salvar no banco de dados. Verifique a conexão.')};
+const cloudDiff=(col,arr)=>{if(!cloudOn)return;const seen=new Set();
+  for(const o of arr){if(!o||!o.id)continue;seen.add(o.id);const v=stable(strip(o));if(lastCol[col].get(o.id)!==v){lastCol[col].set(o.id,v);F.setDoc(F.doc(db,col,o.id),strip(o)).catch(cloudErr)}}
+  for(const id of [...lastCol[col].keys()])if(!seen.has(id)){lastCol[col].delete(id);F.deleteDoc(F.doc(db,col,id)).catch(cloudErr)}};
+// chave local -> [documento em config, campo, quem pode gravar]
+const CLOUD={areas:['main','areas',()=>can('areas')],matrix:['main','matrix',()=>me.level==='admin'],
+  logo:['public','logo',()=>can('logo')],brand:['public','brand',()=>can('logo')],theme:['public','theme',()=>me.level==='admin'],
+  layout:['layout','layout',()=>can('organizar')||can('areas')],hidden:['layout','hidden',()=>can('organizar')],purged:['layout','purged',()=>can('organizar')]};
+const localSet=store.set;
+store.set=(k,v)=>{const ok=localSet(k,v);
+  if(cloudOn&&me){if(k==='notices'){if(isMgr())cloudDiff('notices',v)}
+    else if(CLOUD[k]){const [d,f,allow]=CLOUD[k];if(allow())F.setDoc(F.doc(db,'config',d),{[f]:v},{merge:true}).catch(cloudErr)}}
+  return ok};
 // áreas personalizadas
 const loadAreas=()=>{const sa=store.get('areas',null);
  if(Array.isArray(sa)&&sa.length){const ok=sa.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string').map(a=>({id:a.id,name:a.name.slice(0,40),c:/^#[0-9a-f]{6}$/i.test(a.c)?a.c:'#56c6b5'}));
@@ -629,28 +653,21 @@ const FEATS=[
 const DEF_MATRIX={master:{organizar:true,arquivos:true,inflacao:true,dolar:true,gmail:true,aparencia:true,logo:true,areas:true},
  user:{organizar:false,arquivos:true,inflacao:true,dolar:true,gmail:true,aparencia:true,logo:false,areas:false}};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let users=store.get('users',[]);if(!Array.isArray(users))users=[];
+let users=[];
 let matrix=store.get('matrix',null)||clone(DEF_MATRIX);
-const saveUsers=()=>store.set('users',users),saveMatrix=()=>store.set('matrix',matrix);
+const saveUsers=()=>cloudDiff('users',users),saveMatrix=()=>store.set('matrix',matrix);
 let me=null;
 const permsOf=u=>u.custom&&u.perms?u.perms:(matrix[u.level]||{});
 const pv=(p,k)=>p&&p[k]!==undefined?!!p[k]:(k.startsWith('area:')||k.startsWith('app:'));
 const canU=(u,k)=>!!u&&(u.level==='admin'||(u.custom&&k.startsWith('app:')&&permsOf(u)[k]===undefined?false:pv(permsOf(u),k)));
 const can=k=>canU(me,k);
 const isMgr=()=>!!me&&(me.level==='admin'||me.level==='master');
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const newSalt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
-const hashPw=async(pw,salt)=>{const e=new TextEncoder();const k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:150000,hash:'SHA-256'},k,256))};
-const setPw=async(u,pw)=>{u.salt=newSalt();u.hash=await hashPw(pw,u.salt)};
-const ustore={get:(k,d)=>store.get('u.'+me.id+'.'+k,d),set:(k,v)=>store.set('u.'+me.id+'.'+k,v)};
-const SESS=NS+'session';
-const getSession=()=>{try{const s=JSON.parse(sessionStorage.getItem(SESS)||localStorage.getItem(SESS)||'null');if(s&&s.exp>Date.now())return s}catch(e){}return null};
-const setSession=(uid,keep)=>{const s=JSON.stringify({uid,exp:Date.now()+(keep?7*864e5:12*36e5)});try{sessionStorage.setItem(SESS,s);if(keep)localStorage.setItem(SESS,s);else localStorage.removeItem(SESS)}catch(e){}};
-const clearSession=()=>{try{sessionStorage.removeItem(SESS);localStorage.removeItem(SESS)}catch(e){}};
-// dados compartilhados (dados.json publicado junto com o site)
-const SHARED=['users','matrix','notices','areas','logo','brand','theme'];
-const applyShared=d=>{for(const k of SHARED)if(d[k]!==undefined)store.set(k,d[k]);store.set('pubT',d.t||Date.now())};
+const liveUsers=()=>users.filter(u=>!u.deleted);
+// preferências e arquivos de cada pessoa ficam no banco (userdata/<uid>)
+let udata={};
+const ustore={get:(k,d)=>udata[k]!==undefined?udata[k]:d,
+  set:(k,v)=>{udata[k]=v;if(cloudOn&&me)F.setDoc(F.doc(db,'userdata',me.id),{[k]:v},{merge:true}).catch(e=>console.warn(e));return true}};
+const permSig=()=>me?stable([me.level,me.custom,me.perms||null,me.custom?null:matrix[me.level]||null]):'';
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 
 const boot=()=>{
@@ -682,6 +699,10 @@ let purged=new Set(store.get('purged',[]));
 const savePurged=()=>store.set('purged',[...purged]);
 let hidden=new Set(store.get('hidden',[]).filter(id=>!purged.has(id)));
 const saveHidden=()=>store.set('hidden',[...hidden]);
+const bootSig=permSig();
+addEventListener('cloudcfg',()=>{if(permSig()!==bootSig){location.reload();return}
+  loadAreas();layout=store.get('layout',null);fixLayout();purged=new Set(store.get('purged',[]));hidden=new Set(store.get('hidden',[]).filter(id=>!purged.has(id)));
+  applyLogo();applyBrand();render();if(document.getElementById('winCfg').classList.contains('open'))renderCfg()});
 const zones=document.getElementById('zones'),q=document.getElementById('q');
 const ghIcon='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></svg>';
 const render=()=>{
@@ -876,7 +897,7 @@ const loadUsd=async()=>{
 };
 if(can('dolar')){loadUsd();setInterval(loadUsd,60000)}
 // files folder
-let files=store.get('files',[
+let files=ustore.get('files',null)||store.get('files',[
  {name:'Exemplo: Planilha de controle',folder:'Geral',url:'https://drive.google.com/'}
 ]);
 let cur='Todas';
@@ -890,10 +911,10 @@ const renderFiles=()=>{
   fl.innerHTML=list.length?list.map(f=>`<li><a href="${esc(/^https?:\/\//.test(f.url)?f.url:'#')}" target="_blank" rel="noopener">${esc(f.name)}</a><small>${esc(f.folder||'Geral')}</small><button class="del" data-del="${f.i}" aria-label="Remover ${esc(f.name)}">✕</button></li>`).join(''):'<li style="justify-content:center;color:var(--mute)">Pasta vazia</li>';
 };
 fd.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){cur=b.dataset.f;renderFiles()}});
-fl.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){files.splice(+b.dataset.del,1);store.set('files',files);renderFiles()}});
+fl.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){files.splice(+b.dataset.del,1);ustore.set('files',files);renderFiles()}});
 document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();
   const name=document.getElementById('fName').value.trim(),url=document.getElementById('fUrl').value.trim(),folder=document.getElementById('fFolder').value.trim()||'Geral';
-  if(!name||!url)return;files.push({name,url,folder});store.set('files',files);cur=folder;e.target.reset();renderFiles()});
+  if(!name||!url)return;files.push({name,url,folder});ustore.set('files',files);cur=folder;e.target.reset();renderFiles()});
 const openW=()=>{renderFiles();win.classList.add('open');document.getElementById('close').focus()};
 const closeW=()=>{win.classList.remove('open');document.getElementById('openFiles').focus()};
 document.getElementById('openFiles').addEventListener('click',openW);
@@ -913,22 +934,23 @@ meChip();
 const winMe=document.getElementById('winMe'),pwForm=document.getElementById('pwForm'),pwMsg=document.getElementById('pwMsg');
 document.getElementById('meBtn').addEventListener('click',()=>{
   meInfoUp();pwForm.reset();pwMsg.textContent='';winMe.classList.add('open')});
-function meInfoUp(){document.getElementById('meInfo').innerHTML=`<span class="av big lv-${me.level}">${avIn(me)}</span><div>${esc(me.name)}<small>${esc(me.login)} · ${LEVELS[me.level]}</small></div>`;show('mePhotoDel',!!me.photo)}
+function meInfoUp(){document.getElementById('meInfo').innerHTML=`<span class="av big lv-${me.level}">${avIn(me)}</span><div>${esc(me.name)}<small>${esc(me.email||'')} · ${LEVELS[me.level]}</small></div>`;show('mePhotoDel',!!me.photo)}
 document.getElementById('mePhoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';
   photoOf(f).then(d=>{me.photo=d;saveUsers();meChip();meInfoUp();if(typeof renderNotes==='function')renderNotes();showToast('Foto de perfil atualizada.',false)}).catch(()=>showToast('Não foi possível ler essa imagem.',false))});
 document.getElementById('mePhotoDel').addEventListener('click',()=>{delete me.photo;saveUsers();meChip();meInfoUp();showToast('Foto removida.',false)});
-document.getElementById('logoutBtn').addEventListener('click',()=>{clearSession();location.reload()});
+document.getElementById('logoutBtn').addEventListener('click',()=>{A.signOut(auth).catch(()=>{}).finally(()=>location.reload())});
 pwForm.addEventListener('submit',async e=>{e.preventDefault();const E=pwForm.elements;const bad=t=>{pwMsg.className='gerr';pwMsg.textContent=t};
-  if(await hashPw(E.cur.value,me.salt)!==me.hash)return bad('Senha atual incorreta.');
   if(E.n1.value.length<6)return bad('A nova senha precisa ter pelo menos 6 caracteres.');
   if(E.n1.value!==E.n2.value)return bad('As senhas novas não conferem.');
-  await setPw(me,E.n1.value);saveUsers();pwForm.reset();pwMsg.className='gok';pwMsg.textContent='Senha alterada.'});
+  try{const cu=auth.currentUser;await A.reauthenticateWithCredential(cu,A.EmailAuthProvider.credential(cu.email,E.cur.value));await A.updatePassword(cu,E.n1.value);
+    pwForm.reset();pwMsg.className='gok';pwMsg.textContent='Senha alterada.'}
+  catch(er){bad(/wrong-password|invalid-credential/.test(er.code||'')?'Senha atual incorreta.':er.code==='auth/weak-password'?'Senha fraca: use pelo menos 6 caracteres.':er.code==='auth/too-many-requests'?'Muitas tentativas. Aguarde alguns minutos.':'Não foi possível trocar a senha agora.')}});
 
 // ===== Usuários e matriz de acesso =====
 const winUsers=document.getElementById('winUsers'),uList=document.getElementById('uList'),uMatrix=document.getElementById('uMatrix');
 let uEdit=null,uAcc=null,uDel=null,uPhoto;
 const mng=u=>me.level==='admin'||(me.level==='master'&&u.level==='user');
-const activeAdmins=()=>users.filter(u=>u.level==='admin'&&u.active!==false);
+const activeAdmins=()=>liveUsers().filter(u=>u.level==='admin'&&u.active!==false);
 const allPerms=()=>[...FEATS.map(([k,n,d])=>({k,n,d,g:'Funções'})),...AREAS.map(a=>({k:'area:'+a.id,n:a.name,d:'',g:'Áreas visíveis na área de trabalho'}))];
 const permGrid=(p,ok)=>{let g='',out='';for(const x of allPerms()){if(x.g!==g){g=x.g;out+=`<h5>${esc(g)}</h5>`}
   out+=`<label title="${esc(x.d)}"><input type="checkbox" data-pk="${esc(x.k)}" ${pv(p,x.k)?'checked':''} ${ok(x.k)?'':'disabled'}> ${esc(x.n)}</label>`}return out};
@@ -950,31 +972,32 @@ const userForm=u=>{const self=u&&u.id===me.id,lv=self?[u.level]:me.level==='admi
   return `<form class="uform" id="uForm" autocomplete="off"><h4>${u?'Editar '+esc(u.name):'Novo usuário'}</h4><div class="g2">
   <div class="uphoto"><span class="av big lv-${level}" id="uPhotoPrev">${avIn(u?{...u,photo:uPhoto===undefined?u.photo:uPhoto}:{name:'?',photo:uPhoto})}</span><div class="row"><label class="btn sm" style="cursor:pointer">Foto de perfil<input type="file" id="uPhotoFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="uPhotoDel">Remover</button></div></div>
   <label>Nome<input class="mfield" name="nm" required maxlength="60" value="${esc(u?.name||'')}"></label>
-    <label>Usuário (login)<input class="mfield" name="lg" required maxlength="40" value="${esc(u?.login||'')}" autocapitalize="none" spellcheck="false"></label>
+    <label>E-mail (login)<input class="mfield" name="lg" type="email" required maxlength="120" value="${esc(u?.email||'')}" ${u?'readonly':''} autocapitalize="none" spellcheck="false"></label>
   <label>Nível<select class="mfield" name="lv" ${self?'disabled':''}>${lv.map(l=>`<option value="${l}" ${level===l?'selected':''}>${LEVELS[l]}</option>`).join('')}</select></label>
-  <label>${u?'Nova senha (em branco mantém a atual)':'Senha (mínimo 6 caracteres)'}<input class="mfield" type="password" name="pw" ${u?'':'required'} autocomplete="new-password"></label></div>
+  ${u?`<div class="pwreset"><span class="hint" style="margin:0">${self?'Troque sua senha em Minha conta.':'A senha é pessoal: só a própria pessoa define.'}</span>${self?'':'<button class="btn sm" type="button" data-ureset>Enviar e-mail para redefinir a senha</button>'}</div>`:'<label>Senha inicial (mínimo 6 caracteres)<input class="mfield" type="password" name="pw" required autocomplete="new-password"></label>'}</div>
   ${self&&u.level==='admin'?'':accBox(u&&(u.custom||u.level!=='admin')?u:null,level)}
   <p class="hint" id="uAdminNote" style="margin:0" ${level==='admin'?'':'hidden'}>Administradores têm acesso a todos os apps e funções.</p>
   <div class="row"><button class="btn prime" type="submit">Salvar</button><button class="btn" type="button" data-ucancel>Cancelar</button></div><p class="gerr" id="uErr"></p></form>`};
 const renderUsers=()=>{
   const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,order={admin:0,master:1,user:2};
-  const list=[...users].sort((a,b)=>order[a.level]-order[b.level]||a.name.localeCompare(b.name,'pt'));
+  const list=liveUsers().sort((a,b)=>order[a.level]-order[b.level]||a.name.localeCompare(b.name,'pt'));
   uList.innerHTML=`<div class="row"><button class="btn prime" type="button" data-unew>+ Novo usuário</button><span class="hint" style="margin:0">${me.level==='master'?'Como Master, você cria e gerencia apenas contas de nível Usuário.':'O Administrador tem todos os acessos e define o de Masters e Usuários.'}</span></div>
   ${uEdit?userForm(ed):''}
   <ul class="ulist">${list.map(u=>{const off=u.active===false,m=mng(u),self=u.id===me.id;
-    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${avIn(u)}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.login)} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} app(s) marcados`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
+    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${avIn(u)}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.email||'')} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} app(s) marcados`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
     ${m?`<button class="btn sm" type="button" data-uedit>Editar</button>${self?'':`<button class="btn sm" type="button" data-utog>${off?'Ativar':'Desativar'}</button>${uDel===u.id?'<button class="btn sm" type="button" data-udel style="color:#d1495b">Confirmar exclusão</button>':`<button class="del" type="button" data-udel title="Excluir" aria-label="Excluir ${esc(u.name)}">✕</button>`}`}`:''}</li>`}).join('')}</ul>`;
 };
 const focusForm=()=>{syncAll();const f=uList.querySelector('[name=nm]');if(f){f.focus();f.scrollIntoView({block:'nearest'})}};
 uList.addEventListener('click',e=>{
   if(e.target.closest('[data-unew]')){uEdit='new';uAcc=uDel=null;uPhoto=undefined;renderUsers();focusForm();return}
   if(e.target.closest('[data-ucancel]')){uEdit=null;renderUsers();return}
+  if(e.target.closest('[data-ureset]')){const u=users.find(x=>x.id===uEdit);if(u&&u.email)A.sendPasswordResetEmail(auth,u.email).then(()=>showToast(`E-mail para redefinir a senha enviado para ${u.email}.`,false)).catch(()=>showToast('Não foi possível enviar o e-mail agora.',false));return}
   const li=e.target.closest('[data-uid]');if(!li)return;const u=users.find(x=>x.id===li.dataset.uid);if(!u||!mng(u))return;
   if(e.target.closest('[data-uedit]')){uEdit=u.id;uAcc=uDel=null;uPhoto=undefined;renderUsers();focusForm();return}
   if(e.target.closest('[data-uacc]')){uAcc=uAcc===u.id?null:u.id;uEdit=uDel=null;renderUsers();return}
   if(e.target.closest('[data-utog]')&&u.id!==me.id){u.active=u.active===false;saveUsers();renderUsers();return}
   if(e.target.closest('[data-udel]')&&u.id!==me.id){if(uDel!==u.id){uDel=u.id;renderUsers();return}
-    users=users.filter(x=>x.id!==u.id);saveUsers();uDel=null;if(uAcc===u.id)uAcc=null;renderUsers();showToast(`Usuário "${u.name}" excluído.`,false)}});
+    u.deleted=true;u.active=false;saveUsers();uDel=null;if(uAcc===u.id)uAcc=null;renderUsers();showToast(`Usuário "${u.name}" excluído.`,false)}});
 uList.addEventListener('change',e=>{const t=e.target;
   if(t.id==='uPhotoFile'){const f=t.files&&t.files[0];t.value='';photoOf(f).then(d=>{uPhoto=d;document.getElementById('uPhotoPrev').innerHTML=avIn({photo:d})}).catch(()=>showToast('Não foi possível ler essa imagem.',false));return}
   if(t.name==='lv'){const adm=t.value==='admin';show('uAccBox',!adm);show('uAdminNote',adm);return}
@@ -984,22 +1007,31 @@ uList.addEventListener('click',e=>{if(e.target.id==='uPhotoDel'){uPhoto=null;con
   const b=e.target.closest('[data-allapps]');if(!b)return;uList.querySelectorAll('.agrp [data-pk]').forEach(x=>{if(!x.disabled)x.checked=b.dataset.allapps==='1'});syncAll()});
 uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.elements,err=document.getElementById('uErr'),bad=t=>{err.textContent=t};
   const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,self=ed&&ed.id===me.id;
-  const name=E.nm.value.trim(),login=E.lg.value.trim().toLowerCase(),pw=E.pw.value,level=self?ed.level:E.lv.value;
+  const name=E.nm.value.trim(),email=E.lg.value.trim().toLowerCase(),pw=E.pw?E.pw.value:'',level=self?ed.level:E.lv.value;
   if(!name)return bad('Informe o nome.');
-  if(!/^[a-z0-9._-]{3,40}$/.test(login))return bad('Usuário: de 3 a 40 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado.');
-  if(users.some(u=>u.login===login&&u!==ed))return bad('Já existe alguém com esse usuário.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return bad('Informe um e-mail válido.');
+  if(liveUsers().some(u=>u.email===email&&u!==ed))return bad('Já existe alguém com esse e-mail.');
   if(!self&&!(me.level==='admin'?['admin','master','user']:['user']).includes(level))return bad('Você não pode criar esse nível.');
-  if((!ed||pw)&&pw.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
+  if(!ed&&pw.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
   if(ed&&ed.level==='admin'&&level!=='admin'&&activeAdmins().filter(x=>x!==ed).length<1)return bad('Precisa haver pelo menos um administrador ativo.');
-  const u=ed||{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),active:true,custom:false,perms:{},t:Date.now()};
-  const box=document.getElementById('uAccBox');let perms=null;
+  const box=document.getElementById('uAccBox');
+  if(level!=='admin'&&box&&![...box.querySelectorAll('.agrp [data-pk]')].some(x=>x.checked))return bad('Marque pelo menos um app para esta pessoa.');
+  let u=ed,revived=false;const sub=e.target.querySelector('[type=submit]');
+  if(!ed){const old=users.find(x=>x.deleted&&x.email===email);
+    if(old){u=old;delete u.deleted;u.active=true;revived=true}
+    else{sub.disabled=true;let uid;
+      try{uid=await createAuthUser(email,pw)}
+      catch(er){sub.disabled=false;return bad(er.code==='auth/email-already-in-use'?'Este e-mail já tem conta de login, mas não está cadastrado aqui. Use outro e-mail ou fale com o suporte.':er.code==='auth/weak-password'?'Senha fraca: use pelo menos 6 caracteres.':er.code==='auth/invalid-email'?'E-mail inválido.':'Não foi possível criar a conta agora. Verifique a conexão.')}
+      sub.disabled=false;u={id:uid,email,active:true,custom:false,perms:{},t:Date.now()}}}
+  let perms=null;
   if(level!=='admin'&&box){perms={...(ed?permsOf(ed):{})};
     box.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)perms[x.dataset.pk]=x.checked});
-    box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('[data-pk]')].some(x=>x.checked)});
-    if(!Object.keys(perms).some(k=>k.startsWith('app:')&&perms[k]))return bad('Marque pelo menos um app para esta pessoa.')}
+    box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('[data-pk]')].some(x=>x.checked)})}
   if(perms){u.custom=true;u.perms=perms}else if(level==='admin'){u.custom=false;u.perms={}}
-  u.name=name;u.login=login;u.level=level;if(uPhoto)u.photo=uPhoto;else if(uPhoto===null)delete u.photo;uPhoto=undefined;if(pw)await setPw(u,pw);if(!ed)users.push(u);
-  saveUsers();uEdit=null;renderUsers();if(u===me)meChip();showToast(ed?'Usuário atualizado.':`Usuário "${name}" criado.`,false)});
+  u.name=name;u.level=level;if(uPhoto)u.photo=uPhoto;else if(uPhoto===null)delete u.photo;uPhoto=undefined;if(!ed&&!revived)users.push(u);
+  saveUsers();uEdit=null;renderUsers();if(u===me)meChip();
+  if(revived)A.sendPasswordResetEmail(auth,email).catch(()=>{});
+  showToast(ed?'Usuário atualizado.':revived?`"${name}" reativado. Enviamos um e-mail para a pessoa criar a senha.`:`Usuário "${name}" criado. Ele já pode entrar com o e-mail e a senha inicial.`,false)});
 const renderMatrix=()=>{const A=me.level==='admin';let g='',rows='';
   for(const x of allPerms()){if(x.g!==g){g=x.g;rows+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
     const cell=(lv,ok)=>`<td><input type="checkbox" data-mx="${lv}" data-pk="${esc(x.k)}" ${pv(matrix[lv],x.k)?'checked':''} ${ok?'':'disabled'} aria-label="${esc(x.n)}: ${LEVELS[lv]}"></td>`;
@@ -1014,14 +1046,13 @@ uMatrix.addEventListener('click',e=>{if(e.target.id==='mxReset'&&me.level==='adm
 const uTabs=document.getElementById('uTabs');
 const uTab=id=>{for(const b of uTabs.querySelectorAll('[data-ut]')){b.classList.toggle('on',b.dataset.ut===id);show(b.dataset.ut,b.dataset.ut===id)}};
 uTabs.addEventListener('click',e=>{const b=e.target.closest('[data-ut]');if(b)uTab(b.dataset.ut)});
-document.getElementById('usersBtn').addEventListener('click',()=>{if(!isMgr())return;uEdit=uAcc=uDel=null;show('uTabData',me.level==='admin');renderUsers();renderMatrix();uTab('uList');winUsers.classList.add('open')});
-document.getElementById('expBtn').addEventListener('click',()=>{if(me.level!=='admin')return;const t=Date.now();
-  const d={app:'area-de-trabalho',v:1,t,users,matrix,notices:store.get('notices',[]),areas:AREAS,logo:store.get('logo',''),brand:store.get('brand',null),theme:store.get('theme','agua')};
-  store.set('pubT',t);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='dados.json';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);showToast('dados.json baixado. Envie para o repositório no GitHub.',false)});
-document.getElementById('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||me.level!=='admin')return;
-  f.text().then(t=>{const d=JSON.parse(t);if(!d||d.app!=='area-de-trabalho'||!Array.isArray(d.users)||!d.users.some(u=>u.level==='admin'&&u.active!==false))throw 0;applyShared(d);location.reload()})
-  .catch(()=>showToast('Arquivo inválido. Use um dados.json baixado por esta página.',false))});
+document.getElementById('usersBtn').addEventListener('click',()=>{if(!isMgr())return;uEdit=uAcc=uDel=null;renderUsers();renderMatrix();uTab('uList');winUsers.classList.add('open')});
+// cria a conta de login sem desconectar quem está cadastrando
+const createAuthUser=async(email,pw)=>{const app2=FA.initializeApp(FBCFG,'novo'+Date.now());
+  try{const a2=A.initializeAuth(app2,{persistence:A.inMemoryPersistence});const c=await A.createUserWithEmailAndPassword(a2,email,pw);await A.signOut(a2);return c.user.uid}
+  finally{FA.deleteApp(app2).catch(()=>{})}};
+toastFn=m=>showToast(m,false);
+addEventListener('cloudusers',()=>{if(permSig()!==bootSig){location.reload();return}meChip();if(winUsers.classList.contains('open')&&!uEdit)renderUsers();if(typeof renderNotes==='function')renderNotes()});
 
 // ===== Avisos =====
 let notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];
@@ -1085,7 +1116,6 @@ nList.addEventListener('click',e=>{const li=e.target.closest('[data-nid]');if(!l
     notices=notices.filter(x=>x!==n);nDel=null;store.set('notices',notices);renderNotes();showToast('Aviso excluído.',false)}});
 addEventListener('storechange',e=>{if(e.detail==='notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
 show('nNew',isMgr());renderNotes();
-addEventListener('storefail',()=>showToast('Não foi possível salvar neste navegador. Verifique o espaço em disco.',false));
 if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true);
 
 // ===== Aplica a matriz de acesso na tela =====
@@ -1098,38 +1128,82 @@ if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEven
 render();tick();
 };
 
-// ===== Tela de acesso (login) =====
+// ===== Tela de acesso (login com Firebase) =====
 const gate=document.getElementById('gate'),gEl=id=>document.getElementById(id);
-let gMode='login',fails=0,lockUntil=0,booted=false;
-const enter=(u,keep)=>{me=u;setSession(u.id,keep);gate.hidden=true;gEl('gForm').reset();if(!booted){booted=true;boot()}};
-const gateMode=m=>{gMode=m;const setup=m==='setup';
-  gEl('gLogo').innerHTML=logoMark.innerHTML+(brandName.hidden?'':`<span>${esc(brandName.textContent)}</span>`);
+let gMode='login',booted=false,pubReady=false,settingUp=false,entering=false;
+const gateLogo=()=>{gEl('gLogo').innerHTML=logoMark.innerHTML+(brandName.hidden?'':`<span>${esc(brandName.textContent)}</span>`)};
+const gateMsg=(t,ok)=>{const el=gEl('gErr');el.className=ok?'gok':'gerr';el.textContent=t||''};
+const gateMode=m=>{gMode=m;const setup=m==='setup';gateLogo();
   gEl('gTitle').textContent=setup?'Criar administrador':'Entrar';
-  gEl('gSub').textContent=setup?'Primeiro acesso: crie a conta de Administrador. Ela tem todos os acessos e define o acesso de Masters e Usuários.':'Use seu usuário e senha.';
-  gEl('gNameRow').hidden=!setup;gEl('gPass2Row').hidden=!setup;gEl('gKeepRow').hidden=setup;gEl('gHint').hidden=setup;
+  gEl('gSub').textContent=setup?'Primeiro acesso: crie a conta de Administrador. Ela tem todos os acessos e define o acesso de Masters e Usuários.':'Use seu e-mail e senha.';
+  gEl('gNameRow').hidden=!setup;gEl('gPass2Row').hidden=!setup;gEl('gKeepRow').hidden=setup;gEl('gHint').hidden=setup;gEl('gForgot').hidden=setup;
+  gEl('gUser').readOnly=setup;if(setup)gEl('gUser').value=OWNER;
   gEl('gGo').textContent=setup?'Criar e entrar':'Entrar';gEl('gPass').autocomplete=setup?'new-password':'current-password';
   gEl('gForm').hidden=false;gate.hidden=false;gEl(setup?'gName':'gUser').focus()};
-gEl('gForm').addEventListener('submit',async e=>{e.preventDefault();const err=gEl('gErr'),go=gEl('gGo');err.textContent='';
-  if(!window.crypto||!crypto.subtle){err.textContent='Abra a página pelo endereço https:// para usar o login.';return}
-  const login=gEl('gUser').value.trim().toLowerCase(),pw=gEl('gPass').value;
-  if(gMode==='setup'){
-    if(!/^[a-z0-9._-]{3,40}$/.test(login)){err.textContent='Usuário: de 3 a 40 caracteres, só letras sem acento, números, ponto, hífen ou sublinhado.';return}
-    if(pw.length<6){err.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
-    if(pw!==gEl('gPass2').value){err.textContent='As senhas não conferem.';return}
-    const u={id:'u'+Date.now().toString(36),name:gEl('gName').value.trim()||login,login,level:'admin',active:true,custom:false,perms:{},t:Date.now()};
-    go.disabled=true;await setPw(u,pw);go.disabled=false;users.push(u);saveUsers();enter(u,false);return}
-  if(Date.now()<lockUntil){err.textContent=`Muitas tentativas. Aguarde ${Math.ceil((lockUntil-Date.now())/1000)} segundos.`;return}
-  go.disabled=true;const u=users.find(x=>x.login===login);const ok=!!u&&await hashPw(pw,u.salt)===u.hash;go.disabled=false;
-  if(!ok){if(++fails>=5){lockUntil=Date.now()+30000;fails=0}err.textContent='Usuário ou senha incorretos.';gEl('gPass').value='';gEl('gPass').focus();return}
-  if(u.active===false){err.textContent='Este usuário está desativado. Fale com o administrador.';return}
-  fails=0;enter(u,gEl('gKeep').checked)});
+const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
+  'auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos ou use “Esqueci minha senha”.',
+  'auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Esta conta foi bloqueada.','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.'};
+const authMsg=e=>AUTHMSG[e&&e.code]||'Não foi possível entrar agora. Tente de novo.';
+const applyCfgDoc=(d,data)=>{if(!data)return;
+  for(const k of {main:['areas','matrix'],layout:['layout','hidden','purged'],public:['logo','brand','theme']}[d])if(data[k]!==undefined)localSet(k,data[k]);
+  if(d==='main'){loadAreas();matrix=store.get('matrix',null)||clone(DEF_MATRIX)}};
+const firstSnap=(ref,cb)=>new Promise(res=>{let first=true;F.onSnapshot(ref,x=>{cb(x);if(first){first=false;res()}},e=>{console.warn(e);if(first){first=false;res()}})});
+const enterCloud=async user=>{if(entering||booted)return;entering=true;try{await enterCloud2(user)}finally{entering=false}};
+const enterCloud2=async user=>{
+  const ps=await F.getDoc(F.doc(db,'users',user.uid)),pd=ps.data();
+  if(!ps.exists()||pd.active!==true||pd.deleted){await A.signOut(auth).catch(()=>{});gateMode('login');
+    gateMsg(ps.exists()?'Seu acesso está desativado. Fale com o administrador.':'Seu e-mail não está cadastrado na Área de Trabalho. Fale com o administrador.');return}
+  me={id:user.uid,...pd};
+  const uds=await F.getDoc(F.doc(db,'userdata',user.uid)).catch(()=>null);udata=uds&&uds.exists()?uds.data():{};
+  await Promise.all([
+    firstSnap(F.collection(db,'users'),x=>{users=x.docs.map(d=>({id:d.id,...d.data()}));lastCol.users=new Map(users.map(u=>[u.id,stable(strip(u))]));
+      const m=users.find(u=>u.id===user.uid);if(!m||m.active!==true||m.deleted){if(!m&&x.metadata&&x.metadata.fromCache)return;A.signOut(auth);return}me=m;if(booted)dispatchEvent(new Event('cloudusers'))}),
+    firstSnap(isMgr()?F.collection(db,'notices'):F.query(F.collection(db,'notices'),F.where('aud','==','todos')),x=>{const arr=x.docs.map(d=>({id:d.id,...d.data()}));
+      lastCol.notices=new Map(arr.map(n=>[n.id,stable(strip(n))]));localSet('notices',arr);if(booted)dispatchEvent(new CustomEvent('storechange',{detail:'notices'}))}),
+    firstSnap(F.doc(db,'config','main'),x=>{applyCfgDoc('main',x.data());if(booted)dispatchEvent(new Event('cloudcfg'))}),
+    firstSnap(F.doc(db,'config','layout'),x=>{applyCfgDoc('layout',x.data());if(booted)dispatchEvent(new Event('cloudcfg'))})]);
+  cloudOn=true;gate.hidden=true;gEl('gForm').reset();gateMsg('');booted=true;boot()};
+// primeiro acesso: cria o administrador e leva para o banco o que já existia neste navegador
+const firstSetup=async(user,name)=>{const b=F.writeBatch(db);
+  b.set(F.doc(db,'users',user.uid),{name,email:OWNER,level:'admin',active:true,custom:false,perms:{},t:Date.now()});
+  b.set(F.doc(db,'config','main'),{matrix:store.get('matrix',null)||clone(DEF_MATRIX),areas:AREAS.map(a=>({...a}))});
+  b.set(F.doc(db,'config','layout'),{layout:store.get('layout',null)||{},hidden:store.get('hidden',[]),purged:store.get('purged',[])});
+  b.set(F.doc(db,'config','public'),{ready:true,logo:store.get('logo',''),brand:store.get('brand',null),theme:store.get('theme','agua')});
+  await b.commit();pubReady=true;
+  for(const n of store.get('notices',[])){if(!n||!n.id)continue;try{await F.setDoc(F.doc(db,'notices',n.id),{...strip(n),aud:n.aud||'todos',by:n.by||name,byId:user.uid})}catch(e){console.warn(e)}}
+  const fl=store.get('files',null);if(fl)try{await F.setDoc(F.doc(db,'userdata',user.uid),{files:fl},{merge:true})}catch(e){}};
+gEl('gForm').addEventListener('submit',async e=>{e.preventDefault();gateMsg('');const go=gEl('gGo');
+  const email=gEl('gUser').value.trim().toLowerCase(),pw=gEl('gPass').value;
+  if(!auth){gateMsg('Não foi possível carregar o login. Verifique a internet e recarregue a página.');return}
+  go.disabled=true;
+  try{
+    if(gMode==='setup'){
+      if(pw.length<6){gateMsg('A senha precisa ter pelo menos 6 caracteres.');return}
+      if(pw!==gEl('gPass2').value){gateMsg('As senhas não conferem.');return}
+      settingUp=true;let cred;
+      try{cred=await A.createUserWithEmailAndPassword(auth,OWNER,pw)}
+      catch(er){if(er.code==='auth/email-already-in-use')cred=await A.signInWithEmailAndPassword(auth,OWNER,pw);else throw er}
+      await firstSetup(cred.user,gEl('gName').value.trim()||'Administrador');await enterCloud(cred.user);settingUp=false;return}
+    await A.setPersistence(auth,gEl('gKeep').checked?A.browserLocalPersistence:A.browserSessionPersistence);
+    await A.signInWithEmailAndPassword(auth,email,pw);
+  }catch(er){console.warn(er);
+    if(settingUp){settingUp=false;await A.signOut(auth).catch(()=>{})}
+    gateMsg(er&&er.code==='permission-denied'?'A Área de Trabalho já foi configurada. Entre com seu e-mail e senha.':authMsg(er));gEl('gPass').value=''}
+  finally{go.disabled=false}});
+gEl('gForgot').addEventListener('click',async()=>{const email=gEl('gUser').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){gateMsg('Digite seu e-mail no campo acima e clique de novo em “Esqueci minha senha”.');gEl('gUser').focus();return}
+  try{await A.sendPasswordResetEmail(auth,email);gateMsg('Se este e-mail estiver cadastrado, você vai receber um link para criar uma nova senha. Confira também o spam.',true)}catch(er){gateMsg(authMsg(er))}});
 const start=async()=>{
-  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),4000);
-    const r=await fetch('dados.json',{cache:'no-store',signal:ctl.signal});clearTimeout(tm);
-    if(r.ok){const d=await r.json();if(d&&d.app==='area-de-trabalho'&&Array.isArray(d.users)&&(d.t||0)>store.get('pubT',0)){applyShared(d);
-      users=store.get('users',[]);if(!Array.isArray(users))users=[];matrix=store.get('matrix',null)||clone(DEF_MATRIX);loadAreas();applyLogo();applyBrand();applyTheme(store.get('theme','agua'))}}}catch(e){}
-  const s=getSession(),u=s&&users.find(x=>x.id===s.uid&&x.active!==false);
-  if(u){me=u;gate.hidden=true;booted=true;boot()}else gateMode(users.length?'login':'setup')};
+  if(!auth||!db){gateMode('login');gateMsg('Não foi possível carregar o login. Verifique a internet e recarregue a página.');return}
+  try{const x=await F.getDoc(F.doc(db,'config','public'));const d=x.data()||{};pubReady=!!d.ready;applyCfgDoc('public',d);applyLogo();applyBrand();applyTheme(store.get('theme','agua'))}catch(e){pubReady=true}
+  F.onSnapshot(F.doc(db,'config','public'),x=>{const d=x.data();if(!d)return;pubReady=!!d.ready;applyCfgDoc('public',d);applyLogo();applyBrand();
+    if(!booted){applyTheme(store.get('theme','agua'));gateLogo()}},()=>{});
+  A.onAuthStateChanged(auth,async user=>{
+    if(settingUp)return;
+    if(!user){if(booted){location.reload();return}gateMode(pubReady?'login':'setup');return}
+    if(booted)return;
+    gEl('gTitle').textContent='Entrando…';gEl('gSub').textContent='';gEl('gForm').hidden=true;gate.hidden=false;
+    try{await enterCloud(user)}catch(e){console.warn(e);await A.signOut(auth).catch(()=>{});gateMode('login');gateMsg('Não foi possível carregar seus dados. Tente de novo.')}})};
 start();
 })();
 </script>

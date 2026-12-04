@@ -1,0 +1,69 @@
+rules_version = '2';
+// Regras do banco da Área de Trabalho.
+// Níveis: admin (tudo), master (gerencia só Usuários e publica avisos), user.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function uref() { return /databases/$(db)/documents/users/$(request.auth.uid); }
+    function prof() { return get(uref()).data; }
+    function active() { return signedIn() && exists(uref()) && prof().active == true; }
+    function level() { return prof().level; }
+    function isAdmin() { return active() && level() == 'admin'; }
+    function isMaster() { return active() && level() == 'master'; }
+    function isMgr() { return isAdmin() || isMaster(); }
+    function matrixPerm(k) { return get(/databases/$(db)/documents/config/main).data.matrix[level()].get(k, false) == true; }
+    function can(k) {
+      return isAdmin() || (active() && (prof().get('custom', false) == true ? prof().get('perms', {}).get(k, false) == true : matrixPerm(k)));
+    }
+    // Primeiro acesso: só o dono cria o administrador, e só enquanto o banco está vazio.
+    function firstSetup() {
+      return signedIn() && request.auth.token.email == 'emoraesguilherme78@gmail.com'
+        && !exists(/databases/$(db)/documents/config/main);
+    }
+
+    match /users/{uid} {
+      allow read: if active() || (signedIn() && request.auth.uid == uid);
+      allow create: if (firstSetup() && request.auth.uid == uid && request.resource.data.level == 'admin')
+        || isAdmin()
+        || (isMaster() && request.resource.data.level == 'user');
+      allow update: if isAdmin()
+        || (isMaster() && resource.data.level == 'user' && request.resource.data.level == 'user')
+        || (active() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photo']));
+      allow delete: if request.auth.uid != uid
+        && (isAdmin() || (isMaster() && resource.data.level == 'user'));
+    }
+
+    // Logomarca, nome e tema: lidos até na tela de login.
+    match /config/public {
+      allow read: if true;
+      allow write: if firstSetup() || can('logo');
+    }
+    // Matriz de acesso e áreas.
+    match /config/main {
+      allow read: if active();
+      allow create: if firstSetup();
+      allow update: if isAdmin()
+        || (can('areas') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['areas']));
+    }
+    // Organização dos ícones nas áreas.
+    match /config/layout {
+      allow read: if active();
+      allow create: if firstSetup() || isAdmin();
+      allow update: if can('organizar') || can('areas');
+    }
+
+    match /notices/{id} {
+      allow read: if isMgr() || (active() && resource.data.aud != 'equipe');
+      allow create: if isMgr() && request.resource.data.byId == request.auth.uid;
+      allow update: if isAdmin()
+        || (isMaster() && resource.data.byId == request.auth.uid && request.resource.data.byId == request.auth.uid);
+      allow delete: if isAdmin() || (isMaster() && resource.data.byId == request.auth.uid);
+    }
+
+    // Preferências e arquivos de cada pessoa.
+    match /userdata/{uid} {
+      allow read, write: if active() && request.auth.uid == uid;
+    }
+  }
+}
