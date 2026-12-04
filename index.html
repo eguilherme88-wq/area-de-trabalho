@@ -298,6 +298,12 @@ select.mfield{appearance:auto}
 .av.mini2{width:20px;height:20px;font-size:9px;display:inline-grid;vertical-align:middle;margin-right:6px}
 .uphoto{display:flex;align-items:center;gap:12px;grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* biometria */
+.bioBtn{width:100%;justify-content:center;height:52px;font-size:16px}
+.bioBtn svg{width:24px;height:24px}
+.btn.bioBtn span{display:inline!important}
+.gor{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}
+.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--line)}
 /* ===== celular e tablet ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a,button,label{-webkit-tap-highlight-color:transparent}
@@ -392,14 +398,21 @@ body.edit .mvhint{display:block}
     <h1 id="gTitle">Carregando…</h1>
     <p class="sub" id="gSub"></p>
     <form id="gForm" hidden>
+      <div id="gBioBox" hidden style="display:grid;gap:8px">
+        <button class="btn prime bioBtn" type="button" id="gBioGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.7"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5a12 12 0 0 1-.9 4.6"/><path d="M5.3 15.5A11 11 0 0 0 5.5 11a6.5 6.5 0 0 1 11.2-4.5"/><path d="M18.5 11v1.5a15 15 0 0 1-.4 3.5"/><path d="M3.6 8.5A9.5 9.5 0 0 1 12 2.5"/></svg><span>Entrar com biometria</span></button>
+        <small id="gBioWho" style="color:var(--mute);text-align:center"></small>
+        <p class="gor">ou use e-mail e senha</p>
+      </div>
       <label id="gNameRow">Seu nome<input class="mfield" id="gName" maxlength="60" autocomplete="name"></label>
       <label>E-mail<input class="mfield" id="gUser" type="email" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label>Senha<input class="mfield" id="gPass" type="password" required autocomplete="current-password"></label>
       <label id="gPass2Row">Repita a senha<input class="mfield" id="gPass2" type="password" autocomplete="new-password"></label>
-      <label class="chk" id="gKeepRow"><input type="checkbox" id="gKeep"> Manter conectado neste computador (7 dias)</label>
+      <label class="chk" id="gKeepRow"><input type="checkbox" id="gKeep"> <span id="gKeepTxt">Manter conectado neste computador (7 dias)</span></label>
+      <label class="chk" id="gBioRow" hidden><input type="checkbox" id="gBio" checked> Usar biometria (digital ou rosto) para entrar neste aparelho</label>
       <button class="btn prime" type="submit" id="gGo">Entrar</button>
       <p class="gerr" id="gErr" role="alert"></p>
       <button class="mini" type="button" id="gForgot" style="justify-self:start">Esqueci minha senha</button>
+      <button class="mini" type="button" id="gBioOff" hidden style="justify-self:start">Desativar biometria neste aparelho</button>
     </form>
     <p class="hint" style="margin:14px 0 0" id="gHint" hidden>Seu acesso é criado pelo administrador ou por um master.</p>
   </div>
@@ -580,6 +593,13 @@ body.edit .mvhint{display:block}
     <div class="pb">
       <div class="acct" id="meInfo"></div>
       <div class="row" style="margin-top:10px"><label class="btn sm" style="cursor:pointer">Trocar foto de perfil<input type="file" id="mePhoto" accept="image/*" hidden></label><button class="btn sm" type="button" id="mePhotoDel">Remover foto</button></div>
+      <form id="bioForm" class="uform" hidden><h4 style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.7"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5a12 12 0 0 1-.9 4.6"/><path d="M5.3 15.5A11 11 0 0 0 5.5 11a6.5 6.5 0 0 1 11.2-4.5"/><path d="M18.5 11v1.5a15 15 0 0 1-.4 3.5"/><path d="M3.6 8.5A9.5 9.5 0 0 1 12 2.5"/></svg>Entrar com biometria</h4>
+        <p id="bioState" style="margin:0;font-size:14px;color:var(--mute)"></p>
+        <label id="bioPwRow">Sua senha (para ativar)<input class="mfield" type="password" name="pw" autocomplete="current-password"></label>
+        <button class="btn prime" type="submit" id="bioAct" style="justify-content:center">Ativar neste aparelho</button>
+        <button class="btn" type="button" id="bioDel" style="justify-content:center">Desativar neste aparelho</button>
+        <p id="bioMsg" class="gerr"></p>
+      </form>
       <form id="pwForm" class="uform"><h4>Trocar senha</h4>
         <label>Senha atual<input class="mfield" type="password" name="cur" autocomplete="current-password" required></label>
         <label>Nova senha<input class="mfield" type="password" name="n1" autocomplete="new-password" required></label>
@@ -1083,7 +1103,8 @@ pwForm.addEventListener('submit',async e=>{e.preventDefault();const E=pwForm.ele
   if(E.n1.value.length<6)return bad('A nova senha precisa ter pelo menos 6 caracteres.');
   if(E.n1.value!==E.n2.value)return bad('As senhas novas não conferem.');
   try{const cu=auth.currentUser;await A.reauthenticateWithCredential(cu,A.EmailAuthProvider.credential(cu.email,E.cur.value));await A.updatePassword(cu,E.n1.value);
-    pwForm.reset();pwMsg.className='gok';pwMsg.textContent='Senha alterada.'}
+    pwForm.reset();pwMsg.className='gok';pwMsg.textContent='Senha alterada.';
+    const bb=bioGet();if(bb&&bb.email===cu.email.toLowerCase()){bioSet(null);bioPanel();pwMsg.textContent='Senha alterada. Ative a biometria de novo acima, com a nova senha.'}}
   catch(er){bad(/wrong-password|invalid-credential/.test(er.code||'')?'Senha atual incorreta.':er.code==='auth/weak-password'?'Senha fraca: use pelo menos 6 caracteres.':er.code==='auth/too-many-requests'?'Muitas tentativas. Aguarde alguns minutos.':'Não foi possível trocar a senha agora.')}});
 
 // ===== Usuários e matriz de acesso =====
@@ -1268,6 +1289,51 @@ if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEven
 render();tick();
 };
 
+// ===== Biometria (somente celular e tablet) =====
+// A senha fica cifrada neste aparelho com uma chave que só a digital ou o rosto liberam (WebAuthn com extensão PRF).
+// Nada vai para o servidor; no computador a opção não aparece.
+const BIO_KEY='eguilherme88.areaDeTrabalho.biometria'; // fora do prefixo NS: a migração para o IndexedDB não mexe nela
+const isMobileDev=()=>/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const bioGet=()=>{try{return JSON.parse(localStorage.getItem(BIO_KEY)||'null')}catch(e){return null}};
+const bioSet=v=>{try{v?localStorage.setItem(BIO_KEY,JSON.stringify(v)):localStorage.removeItem(BIO_KEY)}catch(e){}};
+let bioOk=null;
+const bioAvail=async()=>{if(bioOk!==null)return bioOk;bioOk=false;
+  try{bioOk=isMobileDev()&&window.isSecureContext&&!!window.PublicKeyCredential&&!!(crypto&&crypto.subtle)&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}return bioOk};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const noPrf=()=>Object.assign(new Error('noprf'),{code:'noprf'});
+const prfKey=async out=>{const base=await crypto.subtle.importKey('raw',out,'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('area-de-trabalho-bio')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+const bioAssert=async(rawId,salt)=>{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:rawId,transports:['internal','hybrid']}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+  const r=a.getClientExtensionResults().prf;if(!r||!r.results||!r.results.first)throw noPrf();return r.results.first};
+const bioEnroll=async(email,pw,name)=>{const salt=rnd(32);
+  const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{id:location.hostname,name:'Área de Trabalho'},user:{id:rnd(16),name:email,displayName:name||email},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+  const ext=c.getClientExtensionResults().prf;if(ext&&ext.enabled===false)throw noPrf();
+  const out=(ext&&ext.results&&ext.results.first)||await bioAssert(c.rawId,salt);
+  const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await prfKey(out),new TextEncoder().encode(JSON.stringify({e:email,p:pw})));
+  bioSet({id:b64(c.rawId),salt:b64(salt),iv:b64(iv),ct:b64(ct),email,name:name||''})};
+const bioUnlock=async()=>{const b=bioGet();if(!b)throw new Error('none');
+  const key=await prfKey(await bioAssert(ub(b.id),ub(b.salt)));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(b.iv)},key,ub(b.ct))))};
+const bioErr=e=>e&&e.code==='noprf'?'Este aparelho ou navegador não oferece biometria segura para sites. Atualize o sistema e use o Chrome (Android) ou o Safari (iPhone/iPad).':
+  e&&(e.name==='NotAllowedError'||e.name==='AbortError')?'Biometria cancelada ou não reconhecida. Tente de novo.':e&&e.name==='OperationError'?'A biometria deste aparelho mudou. Entre com e-mail e senha e ative de novo.':'Não foi possível usar a biometria agora.';
+// Minha conta: ativar/desativar
+const bioForm=document.getElementById('bioForm'),bioMsg=document.getElementById('bioMsg');
+const bioPanel=async()=>{const ok=await bioAvail();bioForm.hidden=!ok;if(!ok)return;
+  const b=bioGet(),on=!!(b&&me&&b.email===(me.email||'').toLowerCase());
+  document.getElementById('bioState').textContent=on?'Ativada neste aparelho. Na tela de acesso, toque em “Entrar com biometria”.':'Entre sem digitar a senha, usando a digital ou o reconhecimento de rosto deste aparelho.';
+  document.getElementById('bioPwRow').hidden=on;document.getElementById('bioAct').hidden=on;document.getElementById('bioDel').hidden=!on};
+document.getElementById('meBtn').addEventListener('click',()=>{bioMsg.textContent='';bioForm.reset();bioPanel()});
+bioForm.addEventListener('submit',async e=>{e.preventDefault();const pw=bioForm.elements.pw.value,cu=auth&&auth.currentUser;bioMsg.className='gerr';bioMsg.textContent='';
+  if(!pw){bioMsg.textContent='Digite sua senha para ativar.';return}if(!cu)return;
+  const bt=document.getElementById('bioAct');bt.disabled=true;
+  try{await bioEnroll(cu.email.toLowerCase(),pw,me&&me.name);
+    try{await A.reauthenticateWithCredential(cu,A.EmailAuthProvider.credential(cu.email,pw))}catch(er){bioSet(null);bioMsg.textContent=/wrong-password|invalid-credential/.test(er.code||'')?'Senha incorreta.':authMsg(er);return}
+    bioForm.reset();await bioPanel();bioMsg.className='gok';bioMsg.textContent='Biometria ativada neste aparelho.'}
+  catch(er){console.warn(er);bioMsg.textContent=bioErr(er)}finally{bt.disabled=false}});
+document.getElementById('bioDel').addEventListener('click',async()=>{bioSet(null);await bioPanel();bioMsg.className='gok';bioMsg.textContent='Biometria desativada neste aparelho.'});
+
 // ===== Tela de acesso (login com Firebase) =====
 const gate=document.getElementById('gate'),gEl=id=>document.getElementById(id);
 let gMode='login',booted=false,pubReady=false,settingUp=false,entering=false;
@@ -1279,7 +1345,18 @@ const gateMode=m=>{gMode=m;const setup=m==='setup';gateLogo();
   gEl('gNameRow').hidden=!setup;gEl('gPass2Row').hidden=!setup;gEl('gKeepRow').hidden=setup;gEl('gHint').hidden=setup;gEl('gForgot').hidden=setup;
   gEl('gUser').readOnly=setup;if(setup)gEl('gUser').value=OWNER;
   gEl('gGo').textContent=setup?'Criar e entrar':'Entrar';gEl('gPass').autocomplete=setup?'new-password':'current-password';
-  gEl('gForm').hidden=false;gate.hidden=false;gEl(setup?'gName':'gUser').focus()};
+  gEl('gForm').hidden=false;gate.hidden=false;gEl(setup?'gName':'gUser').focus();bioGate()};
+const bioGate=async()=>{const ok=gMode==='login'&&await bioAvail(),b=bioGet(),has=!!(ok&&b);
+  if(isMobileDev())gEl('gKeepTxt').textContent='Manter conectado neste aparelho (7 dias)';
+  gEl('gBioBox').hidden=!has;gEl('gBioOff').hidden=!has;gEl('gBioRow').hidden=!ok||has;
+  if(has){gEl('gBioWho').textContent=b.name?`${b.name} · ${b.email}`:b.email;if(!gEl('gUser').value)gEl('gUser').value=b.email;gEl('gBioGo').focus()}};
+gEl('gBioGo').addEventListener('click',async()=>{gateMsg('');const bt=gEl('gBioGo');if(!auth){gateMsg('Não foi possível carregar o login. Verifique a internet e recarregue a página.');return}
+  bt.disabled=true;let c;
+  try{c=await bioUnlock()}catch(er){console.warn(er);gateMsg(bioErr(er));if(er&&er.name==='OperationError'){bioSet(null);bioGate()}bt.disabled=false;return}
+  try{await A.setPersistence(auth,gEl('gKeep').checked?A.browserLocalPersistence:A.browserSessionPersistence);await A.signInWithEmailAndPassword(auth,c.e,c.p)}
+  catch(er){console.warn(er);if(/wrong-password|invalid-credential|user-not-found/.test(er.code||'')){bioSet(null);bioGate();gateMsg('Sua senha mudou. Entre com e-mail e senha para ativar a biometria de novo.')}else gateMsg(authMsg(er))}
+  finally{bt.disabled=false}});
+gEl('gBioOff').addEventListener('click',()=>{bioSet(null);bioGate();gateMsg('Biometria desativada neste aparelho.',true)});
 const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
   'auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos ou use “Esqueci minha senha”.',
   'auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Esta conta foi bloqueada.','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.'};
@@ -1294,6 +1371,7 @@ const enterCloud2=async user=>{
   if(!ps.exists()||pd.active!==true||pd.deleted){await A.signOut(auth).catch(()=>{});gateMode('login');
     gateMsg(ps.exists()?'Seu acesso está desativado. Fale com o administrador.':'Seu e-mail não está cadastrado na Área de Trabalho. Fale com o administrador.');return}
   me={id:user.uid,...pd};setViewLevel(me.level);applyLogo();
+  {const bb=bioGet();if(bb&&bb.email===(user.email||'').toLowerCase()&&bb.name!==me.name){bb.name=me.name||'';bioSet(bb)}}
   const uds=await F.getDoc(F.doc(db,'userdata',user.uid)).catch(()=>null);udata=uds&&uds.exists()?uds.data():{};
   await Promise.all([
     firstSnap(F.collection(db,'users'),x=>{users=x.docs.map(d=>({id:d.id,...d.data()}));lastCol.users=new Map(users.map(u=>[u.id,stable(strip(u))]));
@@ -1324,8 +1402,10 @@ gEl('gForm').addEventListener('submit',async e=>{e.preventDefault();gateMsg('');
       try{cred=await A.createUserWithEmailAndPassword(auth,OWNER,pw)}
       catch(er){if(er.code==='auth/email-already-in-use')cred=await A.signInWithEmailAndPassword(auth,OWNER,pw);else throw er}
       await firstSetup(cred.user,gEl('gName').value.trim()||'Administrador');await enterCloud(cred.user);settingUp=false;return}
+    let enrolled=false;
+    if(!gEl('gBioRow').hidden&&gEl('gBio').checked){try{await bioEnroll(email,pw);enrolled=true}catch(be){console.warn(be);if(be&&be.code==='noprf'){bioOk=false;gEl('gBioRow').hidden=true}}}
     await A.setPersistence(auth,gEl('gKeep').checked?A.browserLocalPersistence:A.browserSessionPersistence);
-    await A.signInWithEmailAndPassword(auth,email,pw);
+    try{await A.signInWithEmailAndPassword(auth,email,pw)}catch(se){if(enrolled)bioSet(null);throw se}
   }catch(er){console.warn(er);
     if(settingUp){settingUp=false;await A.signOut(auth).catch(()=>{})}
     gateMsg(er&&er.code==='permission-denied'?'A Área de Trabalho já foi configurada. Entre com seu e-mail e senha.':authMsg(er));gEl('gPass').value=''}
