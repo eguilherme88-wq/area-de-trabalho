@@ -160,6 +160,9 @@ h1{font-size:clamp(20px,2vw,24px);line-height:1.2;margin:0 0 2px}
 .app.drag{opacity:.35}
 .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));box-shadow:0 6px 14px -6px color-mix(in srgb,var(--c) 70%,#000),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s}
 .app:hover .ic{transform:translateY(-2px)}
+.ic.pic{background:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.35);overflow:hidden}
+.ic.pic svg{display:none}
+.ic.pic img{width:100%;height:100%;object-fit:cover;display:block}
 .ic svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .app b{font-size:13px;font-weight:600;line-height:1.25}
 .gh{position:absolute;top:4px;right:6px;width:26px;height:26px;border-radius:8px;display:none;place-items:center;background:var(--bar);border:1px solid var(--line)}
@@ -705,6 +708,29 @@ addEventListener('cloudcfg',()=>{if(permSig()!==bootSig){location.reload();retur
   applyLogo();applyBrand();render();if(document.getElementById('winCfg').classList.contains('open'))renderCfg()});
 const zones=document.getElementById('zones'),q=document.getElementById('q');
 const ghIcon='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></svg>';
+// ---- Ícones originais: cada app informa o próprio ícone (favicon, ícone de iPhone ou do app instalado) ----
+let appIcons=store.get('appIcons',{});
+const iconOf=id=>{const v=appIcons[id];return v&&v.u?v.u:''};
+const imgLoads=u=>new Promise(res=>{const i=new Image(),t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);res(i.naturalWidth>=16)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=u});
+const findIcon=async id=>{const base=new URL(`/${id}/`,location.origin);
+  const r=await fetch(base,{cache:'no-cache'});if(!r.ok)return '';
+  const d=new DOMParser().parseFromString(await r.text(),'text/html'),cands=[];
+  for(const l of d.querySelectorAll('link[rel~="icon"],link[rel~="apple-touch-icon"],link[rel~="apple-touch-icon-precomposed"]')){
+    const h=(l.getAttribute('href')||'').trim();if(!h||/^data:,?$/.test(h))continue;
+    const rel=l.getAttribute('rel')||'',sz=parseInt((l.getAttribute('sizes')||'').split('x')[0])||parseInt((/(\d{2,3})(?=\D*$)/.exec(h.split('?')[0])||[])[1])||32;
+    cands.push({u:new URL(h,base).href,score:/^data:image\/svg/.test(h)?100:/\.svg(\?|$)/i.test(h)?400:rel.includes('apple')?Math.max(sz,180):sz})}
+  const m=d.querySelector('link[rel="manifest"]');
+  if(m)try{const mu=new URL(m.getAttribute('href'),base),mj=await (await fetch(mu,{cache:'no-cache'})).json();
+    for(const ic of mj.icons||[]){if(!ic.src)continue;const sz=Math.max(0,...String(ic.sizes||'').split(/\s+/).map(x=>parseInt(x)||0)),pur=String(ic.purpose||'any');
+      cands.push({u:new URL(ic.src,mu).href,score:Math.min(sz,512)+(/\.svg(\?|$)/i.test(ic.src)?400:0)-(pur.includes('any')?0:300)})}}catch(e){}
+  cands.sort((a,b)=>b.score-a.score);
+  for(const c of cands.slice(0,4))if(await imgLoads(c.u))return c.u;
+  for(const f of ['favicon.png','favicon.ico','icon-192.png'])if(await imgLoads(new URL(f,base).href))return new URL(f,base).href;
+  return ''};
+let iconTimer=null;
+const syncIcons=async()=>{const todo=Object.keys(byId).filter(id=>{const v=appIcons[id];return !v||Date.now()-v.t>(v.u?864e5:6*36e5)});
+  for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async id=>{let u='';try{u=await findIcon(id)}catch(e){}
+    appIcons[id]={u,t:Date.now()};store.set('appIcons',appIcons);clearTimeout(iconTimer);iconTimer=setTimeout(render,150)}))};
 const render=()=>{
   const term=q.value.trim().toLowerCase();
   zones.innerHTML=AREAS.filter(a=>can('area:'+a.id)).map(a=>{
@@ -712,7 +738,7 @@ const render=()=>{
     const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&can('app:'+id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
     if(!ids.length&&!term&&!can('organizar'))return '';
     const icons=ids.map(id=>{const x=byId[id];return `<a class="app" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
-      <span class="ic"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg></span><b>${esc(x.name)}</b>
+      <span class="ic${iconOf(id)?' pic':''}"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg>${iconOf(id)?`<img src="${esc(iconOf(id))}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('pic');this.remove()">`:''}</span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
       <span class="gh" data-gh="${esc(id)}" title="Ver código no GitHub" role="button" aria-label="Ver código de ${esc(x.name)} no GitHub">${ghIcon}</span></a>`}).join('');
     return `<section class="zone" data-area="${a.id}" style="--c:${a.c}"><div class="zh"><i></i><h2>${esc(a.name)}</h2><span>${ids.length} ${ids.length===1?'app':'apps'}</span></div>
@@ -720,7 +746,7 @@ const render=()=>{
   }).join('');
   const n=[...hidden].filter(id=>byId[id]).length;document.getElementById('hiddenCount').textContent=n?`(${n})`:'';document.getElementById('hiddenBtn').hidden=!can('organizar')||(!n&&!document.body.classList.contains('edit'));
 };
-render();
+render();setTimeout(syncIcons,800);
 q.addEventListener('input',render);
 const toast=document.getElementById('toast');let lastRemoved=null,tt;
 const showToast=(msg,undo)=>{document.getElementById('toastMsg').textContent=msg;document.getElementById('undo').hidden=!undo;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),6000)};
