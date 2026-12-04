@@ -280,7 +280,6 @@ select.mfield{appearance:auto}
 .panel.img{width:min(1100px,100%)}.panel.img img{width:100%;height:auto;display:block;border-radius:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="gate" id="gate">
@@ -390,8 +389,7 @@ select.mfield{appearance:auto}
 </div>
 
 <div class="rtabs">
-<button class="mtab" id="notesTab" aria-expanded="false" aria-controls="notesPanel" title="Mostrar/ocultar avisos"><b class="badge" id="notesBadge" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Avisos</span></button>
-<button class="mtab" id="mailTab" aria-expanded="false" aria-controls="mailPanel" title="Mostrar/ocultar Gmail"><b class="badge" id="mailBadge" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#d93025"/><path d="m3.5 6 8.5 7 8.5-7" stroke="#d93025"/></svg><span>Gmail</span></button></div>
+<button class="mtab" id="notesTab" aria-expanded="false" aria-controls="notesPanel" title="Mostrar/ocultar avisos"><b class="badge" id="notesBadge" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Avisos</span></button></div>
 <aside class="notes drawer" id="notesPanel" aria-label="Avisos">
   <div class="mh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><h3>Avisos</h3><button class="btn sm prime" id="nNew" type="button" hidden>+ Novo</button><button class="x" id="notesClose" aria-label="Recolher painel de avisos" title="Recolher">›</button></div>
   <div class="mb" id="notesBody">
@@ -409,33 +407,6 @@ select.mfield{appearance:auto}
       <div class="row"><button class="btn prime" type="submit">Publicar</button><button class="btn" type="button" id="nCancel">Cancelar</button></div>
     </form>
     <ul class="nlist" id="nList"></ul>
-  </div>
-</aside>
-<aside class="mail drawer" id="mailPanel" aria-label="Gmail">
-  <div class="mh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#d93025"/><path d="m3.5 6 8.5 7 8.5-7" stroke="#d93025"/></svg><h3>Gmail</h3><button class="x" id="mailClose" aria-label="Recolher painel do Gmail" title="Recolher">›</button></div>
-  <div class="mb">
-    <form id="acctForm"><label for="acctMail" style="font-weight:600;font-size:14px">Seu e-mail do Gmail</label><input class="mfield" id="acctMail" type="email" placeholder="seunome@gmail.com" autocomplete="email" required><button class="btn" type="submit" style="justify-content:center">Salvar</button></form>
-    <div class="acct" id="acctBox" hidden><span class="av" id="acctAv"></span><div id="acctTxt"></div><button id="acctEdit">trocar</button></div>
-    <section id="inboxBox">
-      <button class="gbtn" id="gLogin" type="button"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.2-13.4-9.9l-8 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
-      <div id="inboxWrap" hidden>
-        <div class="ihead"><h4 id="inboxTitle">Caixa de entrada</h4><button class="mini" id="inboxRefresh" type="button">atualizar</button><button class="mini" id="gLogout" type="button">sair</button></div>
-        <ul class="inbox" id="inboxList"></ul>
-      </div>
-      <p class="hint" id="inboxMsg" style="margin:6px 0 0"></p>
-    </section>
-    <a class="mgo" id="mInbox" href="https://mail.google.com/mail/" target="_blank" rel="noopener">Abrir caixa de entrada</a>
-    <div class="mlinks" id="mLinks"></div>
-    <h4>Buscar e-mails</h4>
-    <form id="mSearch"><input class="mfield" id="mQ" type="search" placeholder="Ex.: nota fiscal, de:fulano" aria-label="Buscar no Gmail"></form>
-    <h4>Escrever e-mail</h4>
-    <form id="mCompose">
-      <input class="mfield" id="mTo" type="text" placeholder="Para" aria-label="Para" autocomplete="off">
-      <input class="mfield" id="mSu" type="text" placeholder="Assunto" aria-label="Assunto">
-      <textarea class="mfield" id="mBody" placeholder="Mensagem" aria-label="Mensagem"></textarea>
-      <button class="btn" type="submit" style="justify-content:center">Continuar no Gmail</button>
-      <p class="hint" style="margin:0">Abre o Gmail com o e-mail preenchido. O envio é feito por você, no Gmail.</p>
-    </form>
   </div>
 </aside>
 
@@ -518,7 +489,7 @@ select.mfield{appearance:auto}
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="undo">Desfazer</button></div>
 
 <script>
-{
+(async()=>{
 const USER='eguilherme88-wq';
 const AREAS=[
  {id:'sst',name:'Segurança do Trabalho',c:'#e0663a'},
@@ -580,7 +551,24 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // Todos os apps do GitHub Pages (eguilherme88-wq.github.io) dividem o mesmo localStorage.
 // Por isso as chaves usam um prefixo exclusivo, para nunca ler ou apagar dados de outro app.
 const NS='eguilherme88.areaDeTrabalho.v1:';
-const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true}catch(e){return false}}};
+// Os dados ficam no IndexedDB do navegador, que tem muito mais espaço que o localStorage
+// (o localStorage de ~5 MB é dividido com todos os outros apps do mesmo endereço e enche fácil).
+const mem=new Map();let idb=null;
+const idbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('eguilherme88-area-de-trabalho',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});
+const idbAll=db=>new Promise(res=>{const out=[];try{const c=db.transaction('kv').objectStore('kv').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out.push([x.key,x.value]);x.continue()}else res(out)};c.onerror=()=>res(out)}catch(e){res(out)}});
+const idbPut=(k,v)=>new Promise(res=>{try{const tx=idb.transaction('kv','readwrite'),os=tx.objectStore('kv');v===undefined?os.delete(k):os.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}});
+const bc='BroadcastChannel' in self?new BroadcastChannel(NS+'sync'):null;
+const store={
+ get(k,d){let v;if(idb)v=mem.get(k);else try{v=localStorage.getItem(NS+k)}catch(e){}if(v==null)return d;try{return JSON.parse(v)}catch(e){return d}},
+ set(k,v){const s=JSON.stringify(v);if(!idb){try{localStorage.setItem(NS+k,s);return true}catch(e){return false}}
+  mem.set(k,s);idbPut(k,s).then(ok=>{if(!ok)dispatchEvent(new Event('storefail'))});try{bc&&bc.postMessage([k,s])}catch(e){}return true}};
+if(bc)bc.onmessage=e=>{const [k,v]=e.data||[];if(typeof k==='string'){mem.set(k,v);dispatchEvent(new CustomEvent('storechange',{detail:k}))}};
+idb=await idbOpen();
+if(idb){for(const [k,v] of await idbAll(idb))if(typeof v==='string')mem.set(k,v);
+  // traz os dados antigos do localStorage para o IndexedDB e libera o espaço
+  try{for(const k of ['layout','files']){const o=localStorage.getItem('desk.'+k);if(o!==null){if(!mem.has(k)&&localStorage.getItem(NS+k)===null&&await idbPut(k,o))mem.set(k,o);localStorage.removeItem('desk.'+k)}}
+    const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(NS)&&k!==NS+'session')ks.push(k)}
+    for(const full of ks){const k=full.slice(NS.length),v=localStorage.getItem(full);if(!mem.has(k)){if(!await idbPut(k,v))continue;mem.set(k,v)}localStorage.removeItem(full)}}catch(e){}}
 // áreas personalizadas
 const loadAreas=()=>{const sa=store.get('areas',null);
  if(Array.isArray(sa)&&sa.length){const ok=sa.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string').map(a=>({id:a.id,name:a.name.slice(0,40),c:/^#[0-9a-f]{6}$/i.test(a.c)?a.c:'#56c6b5'}));
@@ -618,7 +606,6 @@ const FEATS=[
  ['arquivos','Arquivos','Pasta de links de arquivos na nuvem'],
  ['inflacao','Índices de inflação',''],
  ['dolar','Cotação do dólar',''],
- ['gmail','Painel do Gmail',''],
  ['aparencia','Aparência','Tema, modo claro/escuro e tamanho dos ícones (só para si)'],
  ['logo','Logomarca e nome','Trocar a logo do canto esquerdo'],
  ['areas','Gerenciar áreas','Criar, renomear, colorir e excluir áreas']
@@ -815,8 +802,8 @@ document.getElementById('brandInput').addEventListener('input',e=>{store.set('br
 document.getElementById('logoDel').addEventListener('click',()=>{store.set('logo','');applyLogo()});
 document.getElementById('logoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
   const url=URL.createObjectURL(f),img=new Image();
-  img.onload=()=>{const max=320,k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);store.set('logo',c.toDataURL('image/png'));applyLogo()};
+  img.onload=()=>{const W=img.naturalWidth||320,H=img.naturalHeight||320,max=320,k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);if(store.set('logo',c.toDataURL('image/png'))){applyLogo();showToast('Logomarca atualizada.',false)}else showToast('Não foi possível salvar a logomarca.',false)};
   img.onerror=()=>{URL.revokeObjectURL(url);showToast('Não foi possível ler essa imagem.',false)};img.src=url});
 const areaList=document.getElementById('areaList');
 areaList.addEventListener('input',e=>{const li=e.target.closest('[data-aid]');if(!li)return;const a=AREAS.find(x=>x.id===li.dataset.aid);if(!a)return;
@@ -831,79 +818,7 @@ document.getElementById('areaAdd').addEventListener('submit',e=>{e.preventDefaul
   const id='a'+Date.now().toString(36);const ni=AREAS.findIndex(a=>a.id==='novos');
   AREAS.splice(ni<0?AREAS.length:ni,0,{id,name:name.slice(0,40),c:pal[AREAS.length%pal.length]});layout[id]=[];saveAreas();store.set('layout',layout);inp.value='';render();renderCfg()});
 
-// ---- Painel Gmail ----
-const sideOpen=(which,open)=>{for(const w of ['mail','notes']){const on=w===which?open:(open?false:document.body.classList.contains(w+'-open'));document.body.classList.toggle(w+'-open',on);document.getElementById(w+'Tab').setAttribute('aria-expanded',on)}};
-const mailTab=document.getElementById('mailTab');
-const setMail=open=>{sideOpen('mail',open);ustore.set('mailOpen',open)};
-mailTab.addEventListener('click',()=>setMail(!document.body.classList.contains('mail-open')));
-document.getElementById('mailClose').addEventListener('click',()=>setMail(false));
-const GM=can('gmail');
-setMail(GM&&ustore.get('mailOpen',false)&&innerWidth>=1100);
-let acct=ustore.get('gmail','');
-const gbase=()=>'https://mail.google.com/mail/'+(acct?'?authuser='+encodeURIComponent(acct):'');
-const MLINKS=[['Entrada','#inbox','<path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/>'],['Não lidos','#search/is%3Aunread','<circle cx="12" cy="12" r="4" fill="currentColor"/>'],['Com estrela','#starred','<path d="m12 4 2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/>'],['Enviados','#sent','<path d="m3 11 18-7-7 18-2-8z"/>'],['Rascunhos','#drafts','<path d="M4 20h4L19 9l-4-4L4 16z"/>'],['Com anexo','#search/has%3Aattachment','<path d="m20 11-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/>']];
-const renderMail=()=>{
-  document.getElementById('acctForm').hidden=!!acct;document.getElementById('acctBox').hidden=!acct;
-  document.getElementById('acctTxt').textContent=acct;document.getElementById('acctAv').textContent=(acct[0]||'?').toUpperCase();
-  document.getElementById('mInbox').href=gbase()+'#inbox';
-  document.getElementById('mLinks').innerHTML=MLINKS.map(([t,h,ic])=>`<a href="${gbase()+h}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</a>`).join('');
-};
-renderMail();
-const openUrl=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click()};
-document.getElementById('acctForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('acctMail').value.trim();if(!v)return;acct=v;ustore.set('gmail',acct);renderMail()});
-document.getElementById('acctEdit').addEventListener('click',()=>{document.getElementById('acctMail').value=acct;acct='';renderMail();document.getElementById('acctMail').focus()});
-document.getElementById('mSearch').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('mQ').value.trim();if(q)openUrl(gbase()+'#search/'+encodeURIComponent(q))});
-const draft=ustore.get('mailDraft',{});['mTo','mSu','mBody'].forEach(id=>{const el=document.getElementById(id);el.value=draft[id]||'';el.addEventListener('input',()=>{draft[id]=el.value;ustore.set('mailDraft',draft)})});
-document.getElementById('mCompose').addEventListener('submit',e=>{e.preventDefault();
-  const p=new URLSearchParams({view:'cm',fs:'1'});if(acct)p.set('authuser',acct);
-  const to=document.getElementById('mTo').value.trim(),su=document.getElementById('mSu').value,body=document.getElementById('mBody').value;
-  if(to)p.set('to',to);if(su)p.set('su',su);if(body)p.set('body',body);
-  openUrl('https://mail.google.com/mail/?'+p.toString());
-  e.target.reset();for(const k in draft)delete draft[k];ustore.set('mailDraft',draft)});
-
-// ---- Leitura dos e-mails (Gmail API, somente leitura) ----
-const GCLIENT='1028562938007-6jfrkjb5t5alki94ledtvh6nt985nvo3.apps.googleusercontent.com';
-const GSCOPE='https://www.googleapis.com/auth/gmail.readonly';
-let gTok=ustore.get('gtoken',null);if(gTok&&gTok.exp<Date.now()+60000)gTok=null;
-let tokenClient=null,inboxTimer=null;
-const inboxList=document.getElementById('inboxList'),inboxMsg=document.getElementById('inboxMsg'),mailBadge=document.getElementById('mailBadge');
-const decode=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value};
-const fmtDate=ms=>{const d=new Date(ms),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})};
-const showInboxUi=on=>{document.getElementById('gLogin').hidden=on;document.getElementById('inboxWrap').hidden=!on};
-const gapi=async path=>{const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:'Bearer '+gTok.token}});if(r.status===401){gTok=null;ustore.set('gtoken',null);throw new Error('auth')}if(!r.ok)throw new Error('http '+r.status);return r.json()};
-const loadInbox=async()=>{
-  if(!gTok){showInboxUi(false);mailBadge.hidden=true;return}
-  showInboxUi(true);inboxMsg.textContent='Carregando…';
-  try{
-    const [lab,list,prof]=await Promise.all([gapi('labels/INBOX'),gapi('messages?labelIds=INBOX&maxResults=15'),acct?null:gapi('profile')]);
-    if(prof&&prof.emailAddress){acct=prof.emailAddress;ustore.set('gmail',acct);renderMail()}
-    const n=lab.messagesUnread||0;mailBadge.textContent=n>99?'99+':n;mailBadge.hidden=!n;
-    document.getElementById('inboxTitle').textContent=n?`Caixa de entrada · ${n} não lido${n>1?'s':''}`:'Caixa de entrada';
-    const msgs=await Promise.all((list.messages||[]).map(m=>gapi(`messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`)));
-    inboxList.innerHTML=msgs.length?msgs.map(m=>{const h=Object.fromEntries((m.payload?.headers||[]).map(x=>[x.name.toLowerCase(),x.value]));
-      const from=(h.from||'').replace(/\s*<[^>]+>\s*$/,'').replace(/^"|"$/g,'')||h.from||'(sem remetente)';
-      const un=(m.labelIds||[]).includes('UNREAD');
-      return `<li><a class="${un?'un':''}" href="${gbase()}#inbox/${esc(m.threadId)}" target="_blank" rel="noopener"><span class="fr">${esc(from)}</span><span class="dt">${esc(fmtDate(+m.internalDate))}</span><span class="su">${esc(h.subject||'(sem assunto)')}</span><span class="sn">${esc(decode(m.snippet))}</span></a></li>`}).join(''):'<li class="hint" style="text-align:center">Caixa de entrada vazia</li>';
-    inboxMsg.textContent=`Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. Clique num e-mail para abrir no Gmail.`;
-  }catch(e){
-    if(!gTok){showInboxUi(false);mailBadge.hidden=true;inboxMsg.textContent='A conexão com o Gmail expirou. Clique em “Entrar com Google” para continuar.'}
-    else inboxMsg.textContent='Não foi possível carregar os e-mails agora. Tente “atualizar”.'}
-};
-const initGis=()=>{if(tokenClient||!window.google?.accounts?.oauth2)return !!tokenClient;
-  tokenClient=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:GSCOPE,callback:r=>{
-    if(r&&r.access_token){gTok={token:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};ustore.set('gtoken',gTok);loadInbox()}
-    else inboxMsg.textContent='Login cancelado.'},error_callback:()=>{inboxMsg.textContent='A janela de login foi fechada ou bloqueada. Tente de novo.'}});return true};
-document.getElementById('gLogin').addEventListener('click',()=>{
-  if(!initGis()){inboxMsg.textContent='Carregando o login do Google… tente de novo em alguns segundos.';return}
-  tokenClient.requestAccessToken({prompt:ustore.get('gconsent',false)?'':'consent',login_hint:acct||undefined});ustore.set('gconsent',true)});
-document.getElementById('gLogout').addEventListener('click',()=>{
-  if(gTok&&window.google?.accounts?.oauth2)try{google.accounts.oauth2.revoke(gTok.token,()=>{})}catch(e){}
-  gTok=null;ustore.set('gtoken',null);ustore.set('gconsent',false);inboxList.innerHTML='';mailBadge.hidden=true;showInboxUi(false);inboxMsg.textContent='Você saiu. Os e-mails não são mais lidos por esta página.'});
-document.getElementById('inboxRefresh').addEventListener('click',loadInbox);
-if(GM){loadInbox();
-inboxTimer=setInterval(()=>{if(gTok&&gTok.exp<Date.now()+60000){gTok=null;ustore.set('gtoken',null)}loadInbox()},2*60*1000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gTok&&GM)loadInbox()});
-
+const sideOpen=(w,open)=>{document.body.classList.toggle('notes-open',open);document.getElementById('notesTab').setAttribute('aria-expanded',open)};
 // Busca a lista atualizada no GitHub (no máximo a cada 5 min, para respeitar o limite da API).
 const syncRepos=async(force)=>{
   const c=store.get('repos',null);
@@ -1119,13 +1034,14 @@ nList.addEventListener('click',e=>{const li=e.target.closest('[data-nid]');if(!l
   if(e.target.closest('[data-npin]')){n.pin=!n.pin;store.set('notices',notices);renderNotes();return}
   if(e.target.closest('[data-ndel]')){if(nDel!==n.id){nDel=n.id;renderNotes();return}
     notices=notices.filter(x=>x!==n);nDel=null;store.set('notices',notices);renderNotes();showToast('Aviso excluído.',false)}});
-addEventListener('storage',e=>{if(e.key===NS+'notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
+addEventListener('storechange',e=>{if(e.detail==='notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
 show('nNew',isMgr());renderNotes();
+addEventListener('storefail',()=>showToast('Não foi possível salvar neste navegador. Verifique o espaço em disco.',false));
 if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true);
 
 // ===== Aplica a matriz de acesso na tela =====
 show('editBtn',can('organizar'));show('reset',can('organizar'));show('openFiles',can('arquivos'));show('inflBtn',can('inflacao'));show('usd',can('dolar'));
-show('mailTab',GM);show('usersBtn',isMgr());
+show('usersBtn',isMgr());
 show('cfgLogo',can('logo'));show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
 show('gearBtn',can('logo')||can('aparencia')||can('areas'));
 if(!can('organizar'))document.querySelector('main .sub').textContent='Seus apps, organizados por área. Clique para abrir.';
@@ -1166,7 +1082,7 @@ const start=async()=>{
   const s=getSession(),u=s&&users.find(x=>x.id===s.uid&&x.active!==false);
   if(u){me=u;gate.hidden=true;booted=true;boot()}else gateMode(users.length?'login':'setup')};
 start();
-}
+})();
 </script>
 </body>
 </html>
