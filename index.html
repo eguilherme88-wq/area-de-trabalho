@@ -278,6 +278,17 @@ select.mfield{appearance:auto}
 .nprev{position:relative}.nprev img{width:100%;max-height:160px;object-fit:cover;border-radius:10px;display:block}
 .nprev button{position:absolute;top:6px;right:6px}
 .panel.img{width:min(1100px,100%)}.panel.img img{width:100%;height:auto;display:block;border-radius:10px}
+.acc{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0;display:grid;gap:10px;background:var(--bg);min-width:0}
+.acc legend{font-weight:700;font-size:14px;padding:0 6px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.agrp{border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;background:var(--zone)}
+.uform .agrp .ah{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.agrp .ah i{width:10px;height:10px;border-radius:3px;flex:none}
+.agrp .ah small{margin-left:auto;color:var(--mute);font-weight:500;font-size:12px}
+.uform .agrp .al label,.uform .ffeat label{display:flex;align-items:center;gap:8px;min-height:34px;font-size:14px;font-weight:500;cursor:pointer}
+.acc input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal);flex:none;cursor:pointer}
+.acc input:disabled{opacity:.45;cursor:not-allowed}
+.ffeat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -618,8 +629,8 @@ let matrix=store.get('matrix',null)||clone(DEF_MATRIX);
 const saveUsers=()=>store.set('users',users),saveMatrix=()=>store.set('matrix',matrix);
 let me=null;
 const permsOf=u=>u.custom&&u.perms?u.perms:(matrix[u.level]||{});
-const pv=(p,k)=>p&&p[k]!==undefined?!!p[k]:k.startsWith('area:');
-const canU=(u,k)=>!!u&&(u.level==='admin'||pv(permsOf(u),k));
+const pv=(p,k)=>p&&p[k]!==undefined?!!p[k]:(k.startsWith('area:')||k.startsWith('app:'));
+const canU=(u,k)=>!!u&&(u.level==='admin'||(u.custom&&k.startsWith('app:')&&permsOf(u)[k]===undefined?false:pv(permsOf(u),k)));
 const can=k=>canU(me,k);
 const isMgr=()=>!!me&&(me.level==='admin'||me.level==='master');
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -672,7 +683,8 @@ const render=()=>{
   const term=q.value.trim().toLowerCase();
   zones.innerHTML=AREAS.filter(a=>can('area:'+a.id)).map(a=>{
     if(a.id==='novos'&&!layout.novos.some(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)))return '';
-    const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
+    const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&can('app:'+id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
+    if(!ids.length&&!term&&!can('organizar'))return '';
     const icons=ids.map(id=>{const x=byId[id];return `<a class="app" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
       <span class="ic"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg></span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
@@ -906,26 +918,39 @@ const activeAdmins=()=>users.filter(u=>u.level==='admin'&&u.active!==false);
 const allPerms=()=>[...FEATS.map(([k,n,d])=>({k,n,d,g:'Funções'})),...AREAS.map(a=>({k:'area:'+a.id,n:a.name,d:'',g:'Áreas visíveis na área de trabalho'}))];
 const permGrid=(p,ok)=>{let g='',out='';for(const x of allPerms()){if(x.g!==g){g=x.g;out+=`<h5>${esc(g)}</h5>`}
   out+=`<label title="${esc(x.d)}"><input type="checkbox" data-pk="${esc(x.k)}" ${pv(p,x.k)?'checked':''} ${ok(x.k)?'':'disabled'}> ${esc(x.n)}</label>`}return out};
-const userForm=u=>{const self=u&&u.id===me.id,lv=self?[u.level]:me.level==='admin'?['admin','master','user']:['user'];
+const areaApps=a=>(layout[a.id]||[]).filter(id=>byId[id]&&!purged.has(id));
+const okApp=(a,id)=>me.level==='admin'||(can('area:'+a.id)&&can('app:'+id));
+const accBox=(u,level)=>{const base=u?permsOf(u):null;
+  const areas=AREAS.map(a=>{const ids=areaApps(a);if(!ids.length)return '';
+    return `<div class="agrp" data-grp="${esc(a.id)}"><label class="ah"><input type="checkbox" data-area="${esc(a.id)}"><i style="background:${esc(a.c)}"></i>${esc(a.name)}<small></small></label><div class="al">${ids.map(id=>
+      `<label><input type="checkbox" data-pk="app:${esc(id)}" ${(u?canU(u,'app:'+id)&&canU(u,'area:'+a.id):false)?'checked':''} ${okApp(a,id)?'':'disabled'}> ${esc(byId[id].name)}</label>`).join('')}</div></div>`}).join('');
+  const feats=FEATS.map(([k,n,d])=>`<label title="${esc(d)}"><input type="checkbox" data-pk="${k}" ${pv(base||matrix[level]||{},k)?'checked':''} ${me.level==='admin'||can(k)?'':'disabled'}> ${esc(n)}</label>`).join('');
+  return `<fieldset class="acc" id="uAccBox" ${level==='admin'?'hidden':''}><legend>Apps liberados para esta pessoa</legend>
+  <div class="row"><button class="mini" type="button" data-allapps="1">marcar todos</button><button class="mini" type="button" data-allapps="0">desmarcar todos</button>${me.level==='master'?'<span class="hint" style="margin:0">Você só libera apps que também acessa.</span>':''}</div>
+  <div class="agrid">${areas||'<p class="hint" style="margin:0">Nenhum app na área de trabalho ainda.</p>'}</div>
+  <h5 style="margin:6px 0 0;font-size:13px;color:var(--mute)">Funções</h5><div class="ffeat">${feats}</div></fieldset>`};
+const syncGrp=g=>{const all=[...g.querySelectorAll('[data-pk]')],on=all.filter(x=>x.checked).length,h=g.querySelector('[data-area]');
+  h.checked=on===all.length&&on>0;h.indeterminate=on>0&&on<all.length;h.disabled=all.every(x=>x.disabled);g.querySelector('.ah small').textContent=`${on}/${all.length}`};
+const syncAll=()=>uList.querySelectorAll('[data-grp]').forEach(syncGrp);
+const userForm=u=>{const self=u&&u.id===me.id,lv=self?[u.level]:me.level==='admin'?['admin','master','user']:['user'],level=u?u.level:'user';
   return `<form class="uform" id="uForm" autocomplete="off"><h4>${u?'Editar '+esc(u.name):'Novo usuário'}</h4><div class="g2">
   <label>Nome<input class="mfield" name="nm" required maxlength="60" value="${esc(u?.name||'')}"></label>
   <label>Usuário (login)<input class="mfield" name="lg" required maxlength="40" value="${esc(u?.login||'')}" autocapitalize="none" spellcheck="false"></label>
-  <label>Nível<select class="mfield" name="lv" ${self?'disabled':''}>${lv.map(l=>`<option value="${l}" ${(u?u.level:'user')===l?'selected':''}>${LEVELS[l]}</option>`).join('')}</select></label>
+  <label>Nível<select class="mfield" name="lv" ${self?'disabled':''}>${lv.map(l=>`<option value="${l}" ${level===l?'selected':''}>${LEVELS[l]}</option>`).join('')}</select></label>
   <label>${u?'Nova senha (em branco mantém a atual)':'Senha (mínimo 6 caracteres)'}<input class="mfield" type="password" name="pw" ${u?'':'required'} autocomplete="new-password"></label></div>
+  ${self&&u.level==='admin'?'':accBox(u&&(u.custom||u.level!=='admin')?u:null,level)}
+  <p class="hint" id="uAdminNote" style="margin:0" ${level==='admin'?'':'hidden'}>Administradores têm acesso a todos os apps e funções.</p>
   <div class="row"><button class="btn prime" type="submit">Salvar</button><button class="btn" type="button" data-ucancel>Cancelar</button></div><p class="gerr" id="uErr"></p></form>`};
-const accPanel=u=>`<li class="accp" data-uid="${esc(u.id)}"><label class="chk" style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer"><input type="checkbox" data-ucustom ${u.custom?'checked':''} style="width:20px;height:20px;accent-color:var(--teal)"> Acesso personalizado para ${esc(u.name)}</label>
-  <p class="hint" style="margin:0">${u.custom?'Marque o que esta pessoa pode ver e usar. Cada mudança é salva na hora.'+(me.level==='master'?' Você só libera o que também tem.':''):`Desmarcado: segue o padrão do nível ${LEVELS[u.level]}, definido na aba Matriz de acesso.`}</p>
-  <div class="pgrid">${permGrid(permsOf(u),k=>u.custom&&(me.level==='admin'||can(k)))}</div></li>`;
 const renderUsers=()=>{
   const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,order={admin:0,master:1,user:2};
   const list=[...users].sort((a,b)=>order[a.level]-order[b.level]||a.name.localeCompare(b.name,'pt'));
   uList.innerHTML=`<div class="row"><button class="btn prime" type="button" data-unew>+ Novo usuário</button><span class="hint" style="margin:0">${me.level==='master'?'Como Master, você cria e gerencia apenas contas de nível Usuário.':'O Administrador tem todos os acessos e define o de Masters e Usuários.'}</span></div>
   ${uEdit?userForm(ed):''}
   <ul class="ulist">${list.map(u=>{const off=u.active===false,m=mng(u),self=u.id===me.id;
-    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${esc(initials(u.name))}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.login)} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?' · acesso personalizado':' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
-    ${m?`<button class="btn sm" type="button" data-uedit>Editar</button>${u.level!=='admin'?`<button class="btn sm ${uAcc===u.id?'on':''}" type="button" data-uacc aria-expanded="${uAcc===u.id}">Acessos</button>`:''}${self?'':`<button class="btn sm" type="button" data-utog>${off?'Ativar':'Desativar'}</button>${uDel===u.id?'<button class="btn sm" type="button" data-udel style="color:#d1495b">Confirmar exclusão</button>':`<button class="del" type="button" data-udel title="Excluir" aria-label="Excluir ${esc(u.name)}">✕</button>`}`}`:''}</li>${uAcc===u.id&&m&&u.level!=='admin'?accPanel(u):''}`}).join('')}</ul>`;
+    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${esc(initials(u.name))}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.login)} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} app(s) marcados`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
+    ${m?`<button class="btn sm" type="button" data-uedit>Editar</button>${self?'':`<button class="btn sm" type="button" data-utog>${off?'Ativar':'Desativar'}</button>${uDel===u.id?'<button class="btn sm" type="button" data-udel style="color:#d1495b">Confirmar exclusão</button>':`<button class="del" type="button" data-udel title="Excluir" aria-label="Excluir ${esc(u.name)}">✕</button>`}`}`:''}</li>`}).join('')}</ul>`;
 };
-const focusForm=()=>{const f=uList.querySelector('[name=nm]');if(f){f.focus();f.scrollIntoView({block:'nearest'})}};
+const focusForm=()=>{syncAll();const f=uList.querySelector('[name=nm]');if(f){f.focus();f.scrollIntoView({block:'nearest'})}};
 uList.addEventListener('click',e=>{
   if(e.target.closest('[data-unew]')){uEdit='new';uAcc=uDel=null;renderUsers();focusForm();return}
   if(e.target.closest('[data-ucancel]')){uEdit=null;renderUsers();return}
@@ -935,9 +960,11 @@ uList.addEventListener('click',e=>{
   if(e.target.closest('[data-utog]')&&u.id!==me.id){u.active=u.active===false;saveUsers();renderUsers();return}
   if(e.target.closest('[data-udel]')&&u.id!==me.id){if(uDel!==u.id){uDel=u.id;renderUsers();return}
     users=users.filter(x=>x.id!==u.id);saveUsers();uDel=null;if(uAcc===u.id)uAcc=null;renderUsers();showToast(`Usuário "${u.name}" excluído.`,false)}});
-uList.addEventListener('change',e=>{const li=e.target.closest('[data-uid]');if(!li)return;const u=users.find(x=>x.id===li.dataset.uid);if(!u||!mng(u)||u.level==='admin')return;
-  if(e.target.matches('[data-ucustom]')){u.custom=e.target.checked;if(u.custom&&(!u.perms||!Object.keys(u.perms).length))u.perms={...(matrix[u.level]||{})};saveUsers();renderUsers();return}
-  const k=e.target.dataset.pk;if(k&&u.custom&&(me.level==='admin'||can(k))){u.perms={...u.perms,[k]:e.target.checked};saveUsers()}});
+uList.addEventListener('change',e=>{const t=e.target;
+  if(t.name==='lv'){const adm=t.value==='admin';show('uAccBox',!adm);show('uAdminNote',adm);return}
+  if(t.dataset.area){const g=t.closest('[data-grp]');g.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)x.checked=t.checked});syncGrp(g);return}
+  const g=t.closest('[data-grp]');if(g)syncGrp(g)});
+uList.addEventListener('click',e=>{const b=e.target.closest('[data-allapps]');if(!b)return;uList.querySelectorAll('.agrp [data-pk]').forEach(x=>{if(!x.disabled)x.checked=b.dataset.allapps==='1'});syncAll()});
 uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.elements,err=document.getElementById('uErr'),bad=t=>{err.textContent=t};
   const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,self=ed&&ed.id===me.id;
   const name=E.nm.value.trim(),login=E.lg.value.trim().toLowerCase(),pw=E.pw.value,level=self?ed.level:E.lv.value;
@@ -948,7 +975,12 @@ uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.el
   if((!ed||pw)&&pw.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
   if(ed&&ed.level==='admin'&&level!=='admin'&&activeAdmins().filter(x=>x!==ed).length<1)return bad('Precisa haver pelo menos um administrador ativo.');
   const u=ed||{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),active:true,custom:false,perms:{},t:Date.now()};
-  if(ed&&ed.level!==level){u.custom=false;u.perms={}}
+  const box=document.getElementById('uAccBox');let perms=null;
+  if(level!=='admin'&&box){perms={...(ed?permsOf(ed):{})};
+    box.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)perms[x.dataset.pk]=x.checked});
+    box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('[data-pk]')].some(x=>x.checked)});
+    if(!Object.keys(perms).some(k=>k.startsWith('app:')&&perms[k]))return bad('Marque pelo menos um app para esta pessoa.')}
+  if(perms){u.custom=true;u.perms=perms}else if(level==='admin'){u.custom=false;u.perms={}}
   u.name=name;u.login=login;u.level=level;if(pw)await setPw(u,pw);if(!ed)users.push(u);
   saveUsers();uEdit=null;renderUsers();if(u===me)meChip();showToast(ed?'Usuário atualizado.':`Usuário "${name}" criado.`,false)});
 const renderMatrix=()=>{const A=me.level==='admin';let g='',rows='';
