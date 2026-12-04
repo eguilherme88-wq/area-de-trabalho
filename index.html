@@ -289,6 +289,10 @@ select.mfield{appearance:auto}
 .acc input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal);flex:none;cursor:pointer}
 .acc input:disabled{opacity:.45;cursor:not-allowed}
 .ffeat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.big{width:56px;height:56px;font-size:18px}
+.av.mini2{width:20px;height:20px;font-size:9px;display:inline-grid;vertical-align:middle;margin-right:6px}
+.uphoto{display:flex;align-items:center;gap:12px;grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -478,6 +482,7 @@ select.mfield{appearance:auto}
     <div class="ph"><h3 id="met">Minha conta</h3><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="pb">
       <div class="acct" id="meInfo"></div>
+      <div class="row" style="margin-top:10px"><label class="btn sm" style="cursor:pointer">Trocar foto de perfil<input type="file" id="mePhoto" accept="image/*" hidden></label><button class="btn sm" type="button" id="mePhotoDel">Remover foto</button></div>
       <form id="pwForm" class="uform"><h4>Trocar senha</h4>
         <label>Senha atual<input class="mfield" type="password" name="cur" autocomplete="current-password" required></label>
         <label>Nova senha<input class="mfield" type="password" name="n1" autocomplete="new-password" required></label>
@@ -896,13 +901,22 @@ document.getElementById('close').addEventListener('click',closeW);
 win.addEventListener('click',e=>{if(e.target===win)closeW()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(win.classList.contains('open'))closeW();document.querySelectorAll('.win.open').forEach(w=>w.classList.remove('open'))}if(e.key==='/'&&document.activeElement!==q&&!win.classList.contains('open')){e.preventDefault();q.focus()}});
 // ===== Minha conta =====
-const meChip=()=>{const av=document.getElementById('meAv');av.textContent=initials(me.name);av.className='av lv-'+me.level;
+const avIn=u=>u&&typeof u.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u.photo)?`<img src="${u.photo}" alt="">`:esc(initials(u?u.name:'?'));
+// reduz a foto para 256 px, recortada em quadrado no centro
+const photoOf=f=>new Promise((res,rej)=>{if(!f||!f.type.startsWith('image/'))return rej();const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const W=img.naturalWidth||256,H=img.naturalHeight||256,side=Math.min(W,H),c=document.createElement('canvas');c.width=c.height=256;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);x.drawImage(img,(W-side)/2,(H-side)/2,side,side,0,0,256,256);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url});
+const meChip=()=>{const av=document.getElementById('meAv');av.innerHTML=avIn(me);av.className='av lv-'+me.level;
   document.getElementById('meName').textContent=me.name.split(' ')[0];document.getElementById('meBtn').title=`${me.name} · ${LEVELS[me.level]}`};
 meChip();
 const winMe=document.getElementById('winMe'),pwForm=document.getElementById('pwForm'),pwMsg=document.getElementById('pwMsg');
 document.getElementById('meBtn').addEventListener('click',()=>{
-  document.getElementById('meInfo').innerHTML=`<span class="av lv-${me.level}">${esc(initials(me.name))}</span><div>${esc(me.name)}<small>${esc(me.login)} · ${LEVELS[me.level]}</small></div>`;
-  pwForm.reset();pwMsg.textContent='';winMe.classList.add('open')});
+  meInfoUp();pwForm.reset();pwMsg.textContent='';winMe.classList.add('open')});
+function meInfoUp(){document.getElementById('meInfo').innerHTML=`<span class="av big lv-${me.level}">${avIn(me)}</span><div>${esc(me.name)}<small>${esc(me.login)} · ${LEVELS[me.level]}</small></div>`;show('mePhotoDel',!!me.photo)}
+document.getElementById('mePhoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';
+  photoOf(f).then(d=>{me.photo=d;saveUsers();meChip();meInfoUp();if(typeof renderNotes==='function')renderNotes();showToast('Foto de perfil atualizada.',false)}).catch(()=>showToast('Não foi possível ler essa imagem.',false))});
+document.getElementById('mePhotoDel').addEventListener('click',()=>{delete me.photo;saveUsers();meChip();meInfoUp();showToast('Foto removida.',false)});
 document.getElementById('logoutBtn').addEventListener('click',()=>{clearSession();location.reload()});
 pwForm.addEventListener('submit',async e=>{e.preventDefault();const E=pwForm.elements;const bad=t=>{pwMsg.className='gerr';pwMsg.textContent=t};
   if(await hashPw(E.cur.value,me.salt)!==me.hash)return bad('Senha atual incorreta.');
@@ -912,7 +926,7 @@ pwForm.addEventListener('submit',async e=>{e.preventDefault();const E=pwForm.ele
 
 // ===== Usuários e matriz de acesso =====
 const winUsers=document.getElementById('winUsers'),uList=document.getElementById('uList'),uMatrix=document.getElementById('uMatrix');
-let uEdit=null,uAcc=null,uDel=null;
+let uEdit=null,uAcc=null,uDel=null,uPhoto;
 const mng=u=>me.level==='admin'||(me.level==='master'&&u.level==='user');
 const activeAdmins=()=>users.filter(u=>u.level==='admin'&&u.active!==false);
 const allPerms=()=>[...FEATS.map(([k,n,d])=>({k,n,d,g:'Funções'})),...AREAS.map(a=>({k:'area:'+a.id,n:a.name,d:'',g:'Áreas visíveis na área de trabalho'}))];
@@ -934,8 +948,9 @@ const syncGrp=g=>{const all=[...g.querySelectorAll('[data-pk]')],on=all.filter(x
 const syncAll=()=>uList.querySelectorAll('[data-grp]').forEach(syncGrp);
 const userForm=u=>{const self=u&&u.id===me.id,lv=self?[u.level]:me.level==='admin'?['admin','master','user']:['user'],level=u?u.level:'user';
   return `<form class="uform" id="uForm" autocomplete="off"><h4>${u?'Editar '+esc(u.name):'Novo usuário'}</h4><div class="g2">
+  <div class="uphoto"><span class="av big lv-${level}" id="uPhotoPrev">${avIn(u?{...u,photo:uPhoto===undefined?u.photo:uPhoto}:{name:'?',photo:uPhoto})}</span><div class="row"><label class="btn sm" style="cursor:pointer">Foto de perfil<input type="file" id="uPhotoFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="uPhotoDel">Remover</button></div></div>
   <label>Nome<input class="mfield" name="nm" required maxlength="60" value="${esc(u?.name||'')}"></label>
-  <label>Usuário (login)<input class="mfield" name="lg" required maxlength="40" value="${esc(u?.login||'')}" autocapitalize="none" spellcheck="false"></label>
+    <label>Usuário (login)<input class="mfield" name="lg" required maxlength="40" value="${esc(u?.login||'')}" autocapitalize="none" spellcheck="false"></label>
   <label>Nível<select class="mfield" name="lv" ${self?'disabled':''}>${lv.map(l=>`<option value="${l}" ${level===l?'selected':''}>${LEVELS[l]}</option>`).join('')}</select></label>
   <label>${u?'Nova senha (em branco mantém a atual)':'Senha (mínimo 6 caracteres)'}<input class="mfield" type="password" name="pw" ${u?'':'required'} autocomplete="new-password"></label></div>
   ${self&&u.level==='admin'?'':accBox(u&&(u.custom||u.level!=='admin')?u:null,level)}
@@ -947,24 +962,26 @@ const renderUsers=()=>{
   uList.innerHTML=`<div class="row"><button class="btn prime" type="button" data-unew>+ Novo usuário</button><span class="hint" style="margin:0">${me.level==='master'?'Como Master, você cria e gerencia apenas contas de nível Usuário.':'O Administrador tem todos os acessos e define o de Masters e Usuários.'}</span></div>
   ${uEdit?userForm(ed):''}
   <ul class="ulist">${list.map(u=>{const off=u.active===false,m=mng(u),self=u.id===me.id;
-    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${esc(initials(u.name))}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.login)} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} app(s) marcados`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
+    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${avIn(u)}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.login)} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} app(s) marcados`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
     ${m?`<button class="btn sm" type="button" data-uedit>Editar</button>${self?'':`<button class="btn sm" type="button" data-utog>${off?'Ativar':'Desativar'}</button>${uDel===u.id?'<button class="btn sm" type="button" data-udel style="color:#d1495b">Confirmar exclusão</button>':`<button class="del" type="button" data-udel title="Excluir" aria-label="Excluir ${esc(u.name)}">✕</button>`}`}`:''}</li>`}).join('')}</ul>`;
 };
 const focusForm=()=>{syncAll();const f=uList.querySelector('[name=nm]');if(f){f.focus();f.scrollIntoView({block:'nearest'})}};
 uList.addEventListener('click',e=>{
-  if(e.target.closest('[data-unew]')){uEdit='new';uAcc=uDel=null;renderUsers();focusForm();return}
+  if(e.target.closest('[data-unew]')){uEdit='new';uAcc=uDel=null;uPhoto=undefined;renderUsers();focusForm();return}
   if(e.target.closest('[data-ucancel]')){uEdit=null;renderUsers();return}
   const li=e.target.closest('[data-uid]');if(!li)return;const u=users.find(x=>x.id===li.dataset.uid);if(!u||!mng(u))return;
-  if(e.target.closest('[data-uedit]')){uEdit=u.id;uAcc=uDel=null;renderUsers();focusForm();return}
+  if(e.target.closest('[data-uedit]')){uEdit=u.id;uAcc=uDel=null;uPhoto=undefined;renderUsers();focusForm();return}
   if(e.target.closest('[data-uacc]')){uAcc=uAcc===u.id?null:u.id;uEdit=uDel=null;renderUsers();return}
   if(e.target.closest('[data-utog]')&&u.id!==me.id){u.active=u.active===false;saveUsers();renderUsers();return}
   if(e.target.closest('[data-udel]')&&u.id!==me.id){if(uDel!==u.id){uDel=u.id;renderUsers();return}
     users=users.filter(x=>x.id!==u.id);saveUsers();uDel=null;if(uAcc===u.id)uAcc=null;renderUsers();showToast(`Usuário "${u.name}" excluído.`,false)}});
 uList.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='uPhotoFile'){const f=t.files&&t.files[0];t.value='';photoOf(f).then(d=>{uPhoto=d;document.getElementById('uPhotoPrev').innerHTML=avIn({photo:d})}).catch(()=>showToast('Não foi possível ler essa imagem.',false));return}
   if(t.name==='lv'){const adm=t.value==='admin';show('uAccBox',!adm);show('uAdminNote',adm);return}
   if(t.dataset.area){const g=t.closest('[data-grp]');g.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)x.checked=t.checked});syncGrp(g);return}
   const g=t.closest('[data-grp]');if(g)syncGrp(g)});
-uList.addEventListener('click',e=>{const b=e.target.closest('[data-allapps]');if(!b)return;uList.querySelectorAll('.agrp [data-pk]').forEach(x=>{if(!x.disabled)x.checked=b.dataset.allapps==='1'});syncAll()});
+uList.addEventListener('click',e=>{if(e.target.id==='uPhotoDel'){uPhoto=null;const f=uList.querySelector('[name=nm]');document.getElementById('uPhotoPrev').innerHTML=esc(initials(f&&f.value||'?'));return}
+  const b=e.target.closest('[data-allapps]');if(!b)return;uList.querySelectorAll('.agrp [data-pk]').forEach(x=>{if(!x.disabled)x.checked=b.dataset.allapps==='1'});syncAll()});
 uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.elements,err=document.getElementById('uErr'),bad=t=>{err.textContent=t};
   const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,self=ed&&ed.id===me.id;
   const name=E.nm.value.trim(),login=E.lg.value.trim().toLowerCase(),pw=E.pw.value,level=self?ed.level:E.lv.value;
@@ -981,7 +998,7 @@ uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.el
     box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('[data-pk]')].some(x=>x.checked)});
     if(!Object.keys(perms).some(k=>k.startsWith('app:')&&perms[k]))return bad('Marque pelo menos um app para esta pessoa.')}
   if(perms){u.custom=true;u.perms=perms}else if(level==='admin'){u.custom=false;u.perms={}}
-  u.name=name;u.login=login;u.level=level;if(pw)await setPw(u,pw);if(!ed)users.push(u);
+  u.name=name;u.login=login;u.level=level;if(uPhoto)u.photo=uPhoto;else if(uPhoto===null)delete u.photo;uPhoto=undefined;if(pw)await setPw(u,pw);if(!ed)users.push(u);
   saveUsers();uEdit=null;renderUsers();if(u===me)meChip();showToast(ed?'Usuário atualizado.':`Usuário "${name}" criado.`,false)});
 const renderMatrix=()=>{const A=me.level==='admin';let g='',rows='';
   for(const x of allPerms()){if(x.g!==g){g=x.g;rows+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
@@ -1028,7 +1045,7 @@ const renderNotes=()=>{const L=visN();
     ${img?`<button class="nimg" type="button" data-zoom aria-label="Ampliar figura"><img src="${esc(img)}" alt="" loading="lazy"></button>`:''}
     ${n.body?`<p>${linkify(n.body)}</p>`:''}
     ${link?`<a class="nlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.linkTxt||hostOf(link))} <span aria-hidden="true">↗</span></a>`:''}
-    <small class="nmeta">${esc(n.by||'')} · ${esc(fmtN(n.t))}${n.until?` · ${old?'expirou em':'até'} ${esc(dBR(n.until))}`:''}${n.aud==='equipe'?' · só adm. e masters':''}</small>
+    <small class="nmeta">${(()=>{const a=users.find(x=>x.id===n.byId);return a?`<span class="av mini2 lv-${a.level}">${avIn(a)}</span>`:''})()}${esc(n.by||'')} · ${esc(fmtN(n.t))}${n.until?` · ${old?'expirou em':'até'} ${esc(dBR(n.until))}`:''}${n.aud==='equipe'?' · só adm. e masters':''}</small>
     ${canEditN(n)?`<div class="nact"><button class="mini" type="button" data-nedit>editar</button><button class="mini" type="button" data-npin>${n.pin?'desafixar':'fixar no topo'}</button><button class="mini danger" type="button" data-ndel>${nDel===n.id?'confirmar exclusão':'excluir'}</button></div>`:''}</li>`}).join('')
     :`<li class="hint" style="text-align:center;margin:24px 0">Nenhum aviso no momento.${isMgr()?'<br>Use “+ Novo” para publicar.':''}</li>`;
   nBadgeUp()};
