@@ -298,6 +298,91 @@ select.mfield{appearance:auto}
 .av.mini2{width:20px;height:20px;font-size:9px;display:inline-grid;vertical-align:middle;margin-right:6px}
 .uphoto{display:flex;align-items:center;gap:12px;grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== celular e tablet ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,label{-webkit-tap-highlight-color:transparent}
+.app{-webkit-touch-callout:none;touch-action:manipulation}
+body{min-height:100dvh}
+.bar{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(3vw,14px,env(safe-area-inset-left));padding-right:max(3vw,14px,env(safe-area-inset-right))}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(22px + env(safe-area-inset-bottom))}
+.panel{max-height:88dvh}
+/* toque para mover (modo Editar) */
+.app.sel{background:color-mix(in srgb,var(--c) 22%,transparent);outline:2px dashed var(--c);outline-offset:-2px}
+.app.sel .ic{animation:none;transform:scale(1.08)}
+body.moving .zone{cursor:copy}
+body.moving .zone:not(:has(.sel)){border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.mvhint{display:none}
+body.edit .mvhint{display:block}
+/* telas sem mouse: botão GitHub não depende de hover */
+@media(hover:none){.app:hover .gh,.app:focus-within .gh{display:none}.app:hover .ic{transform:none}.btn:hover{border-color:var(--line)}}
+/* tablet */
+@media(max-width:1024px){
+  .zones{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+  .clock{display:none}
+  .usd small{font-size:11px}
+}
+@media(min-width:601px) and (max-width:1024px){
+  .bar::before{content:"";order:2;flex-basis:100%;height:0;margin:-5px 0}
+  .logo{order:0}.usd{order:1}#meBtn{order:1}
+  .search{order:3;flex:1 1 200px;max-width:none}
+  .bar>.btn{order:4}
+  .bar .btn span,.bar #inflBtn span{display:none}.bar>.btn{padding:0 12px}
+  #meBtn span{display:none}
+}
+/* celular */
+@media(max-width:600px){
+  .bar{position:relative;gap:8px;padding-bottom:10px}
+  .logo{order:0;flex:1 1 auto;font-size:15px}
+  .logo img{height:32px;max-width:140px}
+  .logo svg{width:28px;height:28px}
+  #meBtn{order:1}
+  #meName{display:none}
+  .uchip{padding:0 6px}
+  .search{order:2;flex:1 1 100%;max-width:none}
+  .bar>.btn,.bar>.usd{order:3}
+  .bar>.btn{width:44px;padding:0;justify-content:center}
+  .bar>.btn{position:relative}
+  .bar>.btn b{position:absolute;top:-7px;right:-7px;font-size:11px;line-height:18px;padding:0 5px;border-radius:9px;background:#d1495b;color:#fff}
+  .bar>.btn b:empty{display:none}
+  .usd{flex:1 1 auto;justify-content:center;padding:0 10px}
+  .usd b{font-size:15px}
+  main{padding-top:14px}
+  h1{font-size:20px}
+  .sub{font-size:13px;margin-bottom:12px}
+  .zones{grid-template-columns:1fr;gap:12px}
+  .zone{border-radius:16px;padding:12px 10px 14px}
+  .zh{margin-bottom:8px}
+  .zh h2{font-size:16px}
+  .icons{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px;min-height:70px}
+  .ic{width:54px;height:54px;border-radius:15px}
+  .app b{font-size:12px;overflow-wrap:anywhere}
+  body.v-small .icons{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+  body.v-list .app{min-height:48px}
+  /* janelas viram folhas de baixo */
+  .win{padding:0;place-items:end stretch}
+  .win .panel{width:100%!important;max-height:92dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .win#winImg{place-items:center;padding:8px}
+  .win#winImg .panel{border-radius:14px}
+  .ph{padding:10px 12px 10px 16px}
+  .pb{padding:14px 14px 18px}
+  .nform .g2{grid-template-columns:1fr}
+  .uform .g2,.pgrid,.agrid,.ffeat{grid-template-columns:1fr}
+  .ulist>li.accp{margin-left:0}
+  .files li{flex-wrap:wrap}
+  .itab{font-size:14px}
+  .itab th,.itab td{padding:8px 6px}
+  /* aba Avisos: botão flutuante no canto */
+  .rtabs{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:none}
+  .mtab{flex-direction:row;padding:10px 12px;border-radius:14px 0 0 14px}
+  .mtab span{writing-mode:horizontal-tb;transform:none}
+  .mtab .badge{position:absolute;top:-8px;left:-8px}
+  body.mail-open .rtabs,body.notes-open .rtabs{display:none}
+  .drawer{width:100%;border-left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .gcard{padding:22px 18px}
+  .toast{left:12px;right:12px;transform:translateY(160%);max-width:none}
+  .toast.show{transform:none}
+}
 </style>
 </head>
 <body>
@@ -351,6 +436,7 @@ select.mfield{appearance:auto}
 <main>
   <h1 id="greet">Boa tarde</h1>
   <p class="sub">Seus apps do GitHub, organizados por área. Novos apps do GitHub aparecem sozinhos. Clique para abrir. Arraste um ícone para outra área para reorganizar, ou use <b>Editar</b> para remover apps.</p>
+  <p class="sub mvhint" style="color:var(--ink);font-weight:600">No celular ou tablet: toque num app para selecioná-lo e depois toque na área de destino.</p>
   <div class="zones" id="zones"></div>
   <p class="hint">A organização fica salva no banco de dados e vale para todos. <button class="reset" id="reset">Restaurar organização original</button></p>
 </main>
@@ -750,18 +836,19 @@ let iconTimer=null;
 const syncIcons=async()=>{const todo=Object.keys(byId).filter(id=>{const v=appIcons[id];return !v||Date.now()-v.t>(v.u?12*36e5:15*6e4)});
   for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async id=>{let u='';try{u=await findIcon(id)}catch(e){}
     appIcons[id]={u,t:Date.now()};store.set('appIcons2',appIcons);clearTimeout(iconTimer);iconTimer=setTimeout(render,150)}))};
+let moveId=null;
 const render=()=>{
   const term=q.value.trim().toLowerCase();
   zones.innerHTML=AREAS.filter(a=>can('area:'+a.id)).map(a=>{
     if(a.id==='novos'&&!layout.novos.some(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)))return '';
     const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&can('app:'+id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
     if(!ids.length&&!term&&!can('organizar'))return '';
-    const icons=ids.map(id=>{const x=byId[id];return `<a class="app" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
+    const icons=ids.map(id=>{const x=byId[id];return `<a class="app${moveId===id?' sel':''}" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
       <span class="ic${iconOf(id)?' pic':''}"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg>${iconOf(id)?`<img src="${esc(iconOf(id))}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('pic');this.remove()">`:''}</span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
       <span class="gh" data-gh="${esc(id)}" title="Ver código no GitHub" role="button" aria-label="Ver código de ${esc(x.name)} no GitHub">${ghIcon}</span></a>`}).join('');
     return `<section class="zone" data-area="${a.id}" style="--c:${a.c}"><div class="zh"><i></i><h2>${esc(a.name)}</h2><span>${ids.length} ${ids.length===1?'app':'apps'}</span></div>
-      <div class="icons">${icons||`<div class="empty">${term?'Nenhum app encontrado':can('organizar')?'Arraste apps para cá':'Nenhum app nesta área'}</div>`}</div></section>`;
+      <div class="icons">${icons||`<div class="empty">${term?'Nenhum app encontrado':can('organizar')?(moveId?'Toque aqui para mover':'Arraste apps para cá'):'Nenhum app nesta área'}</div>`}</div></section>`;
   }).join('');
   const n=[...hidden].filter(id=>byId[id]).length;document.getElementById('hiddenCount').textContent=n?`(${n})`:'';document.getElementById('hiddenBtn').hidden=!can('organizar')||(!n&&!document.body.classList.contains('edit'));
 };
@@ -774,20 +861,27 @@ const removeApp=id=>{hidden.add(id);saveHidden();lastRemoved=id;render();
 document.getElementById('undo').addEventListener('click',()=>{if(lastRemoved){hidden.delete(lastRemoved);saveHidden();lastRemoved=null;render()}toast.classList.remove('show')});
 zones.addEventListener('keydown',e=>{const r=e.target.closest('[data-rm]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();removeApp(r.dataset.rm)}});
 zones.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){e.preventDefault();e.stopPropagation();removeApp(r.dataset.rm);return}
-  if(document.body.classList.contains('edit')&&e.target.closest('.app')){e.preventDefault();return}
+  if(document.body.classList.contains('edit')){const ap=e.target.closest('.app'),z=e.target.closest('.zone');
+    if(ap)e.preventDefault();
+    if(!can('organizar'))return;
+    if(ap&&!moveId){moveId=ap.dataset.id;document.body.classList.add('moving');render();showToast(`Toque na área para onde quer mover "${byId[moveId].name}".`);return}
+    if(ap&&ap.dataset.id===moveId){clearMove();render();return}
+    if(moveId&&z){const id=moveId;clearMove();moveApp(id,z.dataset.area,ap?ap.dataset.id:null);toast.classList.remove('show')}
+    return}
   const g=e.target.closest('[data-gh]');if(g){e.preventDefault();e.stopPropagation();const a=document.createElement('a');a.href=`https://github.com/${USER}/${g.dataset.gh}`;a.target='_blank';a.rel='noopener';a.click()}});
 let dragId=null;
+const clearMove=()=>{moveId=null;document.body.classList.remove('moving')};
+const moveApp=(id,area,beforeId)=>{for(const a of AREAS)layout[a.id]=layout[a.id].filter(x=>x!==id);
+  const target=layout[area];const i=beforeId?target.indexOf(beforeId):-1;i<0?target.push(id):target.splice(i,0,id);
+  store.set('layout',layout);render()};
 zones.addEventListener('dragstart',e=>{const el=e.target.closest('.app');if(!el||!can('organizar'))return;dragId=el.dataset.id;el.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
 zones.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
 zones.addEventListener('dragover',e=>{const z=e.target.closest('.zone');if(!z||!dragId)return;e.preventDefault();document.querySelectorAll('.zone.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
 zones.addEventListener('drop',e=>{const z=e.target.closest('.zone');if(!z||!dragId)return;e.preventDefault();
-  for(const a of AREAS)layout[a.id]=layout[a.id].filter(id=>id!==dragId);
-  const target=layout[z.dataset.area];const before=e.target.closest('.app');
-  const i=before?target.indexOf(before.dataset.id):-1;i<0?target.push(dragId):target.splice(i,0,dragId);
-  store.set('layout',layout);dragId=null;render()});
+  const id=dragId,before=e.target.closest('.app');dragId=null;moveApp(id,z.dataset.area,before&&before.dataset.id!==id?before.dataset.id:null)});
 document.getElementById('reset').addEventListener('click',()=>{layout=defaultLayout();store.set('layout',layout);hidden.clear();saveHidden();purged.clear();savePurged();render()});
 const editBtn=document.getElementById('editBtn');
-editBtn.addEventListener('click',()=>{const on=document.body.classList.toggle('edit');editBtn.classList.toggle('on',on);editBtn.setAttribute('aria-pressed',on);editBtn.querySelector('span').textContent=on?'Concluir':'Editar';render()});
+editBtn.addEventListener('click',()=>{const on=document.body.classList.toggle('edit');clearMove();editBtn.classList.toggle('on',on);editBtn.setAttribute('aria-pressed',on);editBtn.querySelector('span').textContent=on?'Concluir':'Editar';render()});
 // apps removidos
 const winHidden=document.getElementById('winHidden'),hl=document.getElementById('hiddenList');
 const renderHidden=()=>{document.getElementById('emptyRow').hidden=!hidden.size;hl.innerHTML=[...hidden].some(id=>byId[id])?[...hidden].filter(id=>byId[id]).map(id=>`<li><span style="flex:1;font-weight:600">${esc(byId[id].name)}</span><small>${esc(AREAS.find(a=>layout[a.id].includes(id))?.name||'')}</small><button class="btn" data-restore="${esc(id)}">Restaurar</button><button class="del" data-purge="${esc(id)}" title="Excluir de vez" aria-label="Excluir ${esc(byId[id].name)} de vez">✕</button></li>`).join(''):'<li style="justify-content:center;color:var(--mute)">Nenhum app removido</li>'};
