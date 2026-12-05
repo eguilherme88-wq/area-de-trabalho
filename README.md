@@ -7,6 +7,7 @@ Acesse: https://eguilherme88-wq.github.io/area-de-trabalho/
 
 ## Recursos
 - Remover apps da área de trabalho (botão **−** ou modo **Editar**) e restaurar em **Removidos**
+- No celular e no tablet, os apps abrem dentro da própria Área de Trabalho, em tela cheia, sem abrir o navegador (botão ← volta ao painel)
 - Instalar como app no Windows e no Linux (Chrome, Edge, Brave ou Chromium) pelo botão **Instalar no PC**
 - Sem conflito com outros apps: dados salvos com prefixo exclusivo e service worker restrito a `/area-de-trabalho/`
 - Atualização automática: novos repositórios públicos com GitHub Pages aparecem sozinhos na área **Novos**

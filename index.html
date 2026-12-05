@@ -389,6 +389,15 @@ body.edit .mvhint{display:block}
   .toast{left:12px;right:12px;transform:translateY(160%);max-width:none}
   .toast.show{transform:none}
 }
+/* Visualizador de apps no celular/tablet: abre o app dentro da Área de Trabalho, sem ir para o navegador */
+.appview{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:var(--bg)}
+.appview.open{display:flex}
+.appview .avbar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px;background:var(--bar);border-bottom:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.appview .avbar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.appview .avbar button{width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.appview .avbar button:active{background:var(--line)}
+.appview iframe{flex:1;width:100%;border:0;background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+body.av-open{overflow:hidden}
 </style>
 </head>
 <body>
@@ -620,6 +629,14 @@ body.edit .mvhint{display:block}
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="undo">Desfazer</button></div>
 
+<div class="appview" id="appView" role="dialog" aria-modal="true" aria-labelledby="avName">
+  <div class="avbar">
+    <button type="button" id="avBack" aria-label="Voltar para a Área de Trabalho" title="Voltar">&#8592;</button>
+    <b id="avName"></b>
+    <button type="button" id="avReload" aria-label="Recarregar app" title="Recarregar">&#8635;</button>
+  </div>
+  <iframe id="avFrame" title="App" allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; payment; web-share" allowfullscreen></iframe>
+</div>
 <script>
 (async()=>{
 const USER='eguilherme88-wq';
@@ -894,7 +911,16 @@ zones.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){e
     if(ap&&ap.dataset.id===moveId){clearMove();render();return}
     if(moveId&&z){const id=moveId;clearMove();moveApp(id,z.dataset.area,ap?ap.dataset.id:null);toast.classList.remove('show')}
     return}
-  const g=e.target.closest('[data-gh]');if(g){e.preventDefault();e.stopPropagation();const a=document.createElement('a');a.href=`https://github.com/${USER}/${g.dataset.gh}`;a.target='_blank';a.rel='noopener';a.click()}});
+  const g=e.target.closest('[data-gh]');if(g){e.preventDefault();e.stopPropagation();const a=document.createElement('a');a.href=`https://github.com/${USER}/${g.dataset.gh}`;a.target='_blank';a.rel='noopener';a.click();return}
+  const ap=e.target.closest('a.app');if(ap&&isMobileDev()&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openAppView(ap.href,(byId[ap.dataset.id]||{}).name||ap.title)}});
+// Celular e tablet: o app abre dentro da própria Área de Trabalho (tela cheia), sem abrir o navegador.
+const appView=document.getElementById('appView'),avFrame=document.getElementById('avFrame');
+const openAppView=(url,name)=>{document.getElementById('avName').textContent=name||'';avFrame.src=url;appView.classList.add('open');document.body.classList.add('av-open');
+  if(!(history.state&&history.state.appView))history.pushState({appView:1},'')};
+const closeAppView=()=>{appView.classList.remove('open');document.body.classList.remove('av-open');avFrame.src='about:blank'};
+document.getElementById('avBack').addEventListener('click',()=>{history.state&&history.state.appView?history.back():closeAppView()});
+document.getElementById('avReload').addEventListener('click',()=>{try{avFrame.contentWindow.location.reload()}catch(_){avFrame.src=avFrame.src}});
+window.addEventListener('popstate',()=>{if(appView.classList.contains('open'))closeAppView()});
 let dragId=null;
 const clearMove=()=>{moveId=null;document.body.classList.remove('moving')};
 const moveApp=(id,area,beforeId)=>{for(const a of AREAS)layout[a.id]=layout[a.id].filter(x=>x!==id);
