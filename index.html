@@ -827,7 +827,8 @@ const guessIcon=n=>{n=n.toLowerCase();for(const [re,ic] of ICON_RULES)if(re.test
 // Apps que não são um repositório próprio (pasta dentro de outro repositório).
 // path = endereço depois de eguilherme88-wq.github.io/, repo = repositório do código, areaNome = área onde entra.
 const EXTRA_APPS=[
- {id:'sistema-compras-essencis',name:'Compras Essencis',path:'sistema-compras/essencis',repo:'sistema-compras',areaNome:'compras',icon:'tag'}
+ {id:'sistema-compras-essencis',name:'Compras Essencis',path:'sistema-compras/essencis',repo:'sistema-compras',areaNome:'compras',icon:'tag'},
+ {id:'sgi-procedimentos-formularios-essencis',name:'SGI Procedimentos Essencis',path:'sgi-procedimentos-formularios/essencis',repo:'sgi-procedimentos-formularios',areaNome:'qualidade',icon:'contract'}
 ];
 const areaPorNome=n=>{n=String(n||'').trim().toLowerCase();const a=AREAS.find(x=>x.name.trim().toLowerCase()===n);return a?a.id:'novos'};
 const addExtras=(next,repos)=>{for(const x of EXTRA_APPS)if(!repos||repos.has(x.repo))next[x.id]={id:x.id,name:x.name,path:x.path,repo:x.repo,area:areaPorNome(x.areaNome),icon:x.icon};return next};
