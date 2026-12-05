@@ -807,10 +807,17 @@ const IGNORE=new Set(['area-de-trabalho',USER+'.github.io']);
 const ICON_RULES=[[/contrat/,'contract'],[/despes|financ|custo|pagament|caixa|orcament/,'wallet'],[/venc|agenda|calend|prazo/,'calendar'],[/preco|precif|venda|loja/,'tag'],[/frete|transp|logist|entrega/,'truck'],[/pesquisa|satisf|feedback/,'smile'],[/diagram|fluxo|organogram/,'diagram'],[/risco|mapa/,'map'],[/residu|recicl|lixo/,'recycle'],[/acesso|terceir|visita|cracha/,'badge'],[/treina|curso|aula|video/,'play'],[/apostila|livro|book|manual/,'book'],[/escola|educa|aluno/,'school'],[/ambient|verde|planta/,'leaf'],[/nutri|dieta|aliment|receita/,'apple'],[/viag|turism/,'plane'],[/invent|estoque|almox/,'box'],[/curric|cv/,'cv'],[/analis|relat|dashboard|indicad/,'chart'],[/sst|segur|epi|nr|cipa|incend/,'shield'],[/ppr|pca|respir|ruido/,'lungs']];
 const pretty=n=>n.replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim().replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const guessIcon=n=>{n=n.toLowerCase();for(const [re,ic] of ICON_RULES)if(re.test(n))return ic;return 'app'};
+// Apps que não são um repositório próprio (pasta dentro de outro repositório).
+// path = endereço depois de eguilherme88-wq.github.io/, repo = repositório do código, areaNome = área onde entra.
+const EXTRA_APPS=[
+ {id:'sistema-compras-essencis',name:'Compras Essencis',path:'sistema-compras/essencis',repo:'sistema-compras',areaNome:'compras',icon:'tag'}
+];
+const areaPorNome=n=>{n=String(n||'').trim().toLowerCase();const a=AREAS.find(x=>x.name.trim().toLowerCase()===n);return a?a.id:'novos'};
+const addExtras=(next,repos)=>{for(const x of EXTRA_APPS)if(!repos||repos.has(x.repo))next[x.id]={id:x.id,name:x.name,path:x.path,repo:x.repo,area:areaPorNome(x.areaNome),icon:x.icon};return next};
 const applyRepos=names=>{
-  if(!Array.isArray(names)||!names.length){byId={...KNOWN};return}
+  if(!Array.isArray(names)||!names.length){byId=addExtras({...KNOWN});return}
   const next={};for(const n of names){if(typeof n!=='string'||IGNORE.has(n))continue;next[n]=KNOWN[n]||{id:n,name:pretty(n),area:'novos',icon:guessIcon(n)}}
-  byId=next};
+  byId=addExtras(next,new Set(names))};
 const cachedRepos=store.get('repos',null);
 if(cachedRepos)applyRepos(cachedRepos.list);
 const defaultLayout=()=>{const ids=new Set(AREAS.map(a=>a.id));return Object.fromEntries(AREAS.map(a=>[a.id,Object.values(byId).filter(x=>(ids.has(x.area)?x.area:'novos')===a.id).map(x=>x.id)]))};
@@ -836,7 +843,7 @@ const ghIcon='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0
 let appIcons=store.get('appIcons2',{});
 const iconOf=id=>{const v=appIcons[id];return v&&v.u?v.u:''};
 const imgLoads=u=>new Promise(res=>{const i=new Image(),t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);res(i.naturalWidth>=16)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=u});
-const findIcon=async id=>{const base=new URL(`/${id}/`,location.origin);
+const findIcon=async id=>{const base=new URL(`/${(byId[id]&&byId[id].path)||id}/`,location.origin);
   const r=await fetch(base,{cache:'no-cache'});if(!r.ok)return '';
   const d=new DOMParser().parseFromString(await r.text(),'text/html'),cands=[];
   for(const l of d.querySelectorAll('link[rel~="icon"],link[rel~="apple-touch-icon"],link[rel~="apple-touch-icon-precomposed"]')){
@@ -862,10 +869,10 @@ const render=()=>{
     if(a.id==='novos'&&!layout.novos.some(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)))return '';
     const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&can('app:'+id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
     if(!ids.length&&!term&&!can('organizar'))return '';
-    const icons=ids.map(id=>{const x=byId[id];return `<a class="app${moveId===id?' sel':''}" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
+    const icons=ids.map(id=>{const x=byId[id];return `<a class="app${moveId===id?' sel':''}" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(x.path||id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
       <span class="ic${iconOf(id)?' pic':''}"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg>${iconOf(id)?`<img src="${esc(iconOf(id))}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('pic');this.remove()">`:''}</span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
-      <span class="gh" data-gh="${esc(id)}" title="Ver código no GitHub" role="button" aria-label="Ver código de ${esc(x.name)} no GitHub">${ghIcon}</span></a>`}).join('');
+      <span class="gh" data-gh="${esc(x.repo||id)}" title="Ver código no GitHub" role="button" aria-label="Ver código de ${esc(x.name)} no GitHub">${ghIcon}</span></a>`}).join('');
     return `<section class="zone" data-area="${a.id}" style="--c:${a.c}"><div class="zh"><i></i><h2>${esc(a.name)}</h2><span>${ids.length} ${ids.length===1?'app':'apps'}</span></div>
       <div class="icons">${icons||`<div class="empty">${term?'Nenhum app encontrado':can('organizar')?(moveId?'Toque aqui para mover':'Arraste apps para cá'):'Nenhum app nesta área'}</div>`}</div></section>`;
   }).join('');
