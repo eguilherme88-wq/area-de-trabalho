@@ -262,7 +262,7 @@ select.mfield{appearance:auto}
 .nlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ncard{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--zone);padding:12px 12px 8px;display:grid;gap:8px}
 .ncard.p-importante{border-left-color:#f2b544}.ncard.p-urgente{border-left-color:#d1495b}
-.ncard .tag.exp{background:rgba(120,120,120,.18);color:var(--mute)}
+
 .nh{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}.nh b{flex:1 1 150px;font-size:15px;line-height:1.3}
 .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f2b544;color:#3a2a00;text-transform:uppercase;letter-spacing:.03em;line-height:1.6}
 .p-urgente .tag.pr{background:#d1495b;color:#fff}.tag.new{background:var(--teal);color:#06231f}
@@ -1253,7 +1253,7 @@ const nList=document.getElementById('nList'),nForm=document.getElementById('nFor
 let nEdit=null,nDel=null,nImg='';const seen=new Set(ustore.get('seen',[]));
 const todayL=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const isOld=n=>!!n.until&&n.until<todayL();
-const visN=()=>notices.filter(n=>(n.aud!=='equipe'||isMgr())&&(isMgr()||!isOld(n))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
+const visN=()=>notices.filter(n=>(n.aud!=='equipe'||isMgr())&&!isOld(n)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
 const canEditN=n=>me.level==='admin'||(me.level==='master'&&n.byId===me.id);
 const safeUrl=u=>/^https?:\/\/\S+$/i.test(u||'')?u:'';
 const safeImg=u=>/^(https?:\/\/\S+|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/i.test(u||'')?u:'';
@@ -1265,7 +1265,7 @@ const unseenN=()=>visN().filter(n=>!isOld(n)&&!seen.has(n.id)).length;
 const nBadgeUp=()=>{const c=unseenN();nBadge.textContent=c>99?'99+':c;nBadge.hidden=!c};
 const renderNotes=()=>{const L=visN();
   nList.innerHTML=L.length?L.map(n=>{const img=safeImg(n.img),link=safeUrl(n.link),old=isOld(n),nw=!old&&!seen.has(n.id);
-    return `<li class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}${old?' old':''}" data-nid="${esc(n.id)}"><div class="nh">${n.pin?'<span title="Fixado no topo">📌</span>':''}<b>${esc(n.title)}</b>${n.prio==='urgente'?'<span class="tag pr">Urgente</span>':n.prio==='importante'?'<span class="tag pr">Importante</span>':''}${nw?'<span class="tag new">Novo</span>':''}${old?'<span class="tag exp" title="Só administradores e masters veem avisos expirados">Expirado</span>':''}</div>
+    return `<li class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}${old?' old':''}" data-nid="${esc(n.id)}"><div class="nh">${n.pin?'<span title="Fixado no topo">📌</span>':''}<b>${esc(n.title)}</b>${n.prio==='urgente'?'<span class="tag pr">Urgente</span>':n.prio==='importante'?'<span class="tag pr">Importante</span>':''}${nw?'<span class="tag new">Novo</span>':''}</div>
     ${img?`<button class="nimg" type="button" data-zoom aria-label="Ampliar figura"><img src="${esc(img)}" alt="" loading="lazy"></button>`:''}
     ${n.body?`<p>${linkify(n.body)}</p>`:''}
     ${link?`<a class="nlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.linkTxt||hostOf(link))} <span aria-hidden="true">↗</span></a>`:''}
@@ -1308,6 +1308,8 @@ nList.addEventListener('click',e=>{const li=e.target.closest('[data-nid]');if(!l
   if(e.target.closest('[data-ndel]')){if(nDel!==n.id){nDel=n.id;renderNotes();return}
     notices=notices.filter(x=>x!==n);nDel=null;store.set('notices',notices);renderNotes();showToast('Aviso excluído.',false)}});
 addEventListener('storechange',e=>{if(e.detail==='notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
+// Aviso vencido some sozinho na virada do dia, mesmo com o painel aberto.
+let nDay=todayL();setInterval(()=>{const d=todayL();if(d!==nDay){nDay=d;renderNotes();nBadgeUp()}},60000);
 show('nNew',isMgr());renderNotes();
 if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true);
 
