@@ -725,7 +725,9 @@ const FBCFG={apiKey:'AIzaSyDnAL_C0LxS1rKKz7VjQTKTaCwU8tGNPn4',authDomain:'area-d
 let FA=null,A=null,F=null,auth=null,db=null,fbErr=null;
 try{[FA,A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`)));
   const fbApp=FA.initializeApp(FBCFG);auth=A.getAuth(fbApp);auth.languageCode='pt-BR';
-  try{db=F.initializeFirestore(fbApp,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  // cache em memória: o cache persistente com várias abas usa o localStorage do domínio github.io, que é dividido
+  // com os outros apps e pode ficar cheio (QuotaExceededError travava a tela em "Carregando…")
+  try{db=F.initializeFirestore(fbApp,{ignoreUndefinedProperties:true})}
   catch(e){db=F.initializeFirestore(fbApp,{ignoreUndefinedProperties:true})}
 }catch(e){fbErr=e;console.warn(e)}
 let cloudOn=false,toastFn=null;
