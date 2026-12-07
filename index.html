@@ -703,6 +703,7 @@ const P={
  box:'<path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
  apple:'<path d="M12 7c-3-2-8-1-8 5 0 5 3 9 5 9 1 0 2-.5 3-.5s2 .5 3 .5c2 0 5-4 5-9 0-6-5-7-8-5z"/><path d="M12 7c0-2 1-4 3-4"/>',
  plane:'<path d="M10 14 3 12l1-2 7 1 5-6c1-1 3-1 3 0s0 2-1 3l-6 5 1 7-2 1-2-7z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
  finger:'<path d="M7 11a5 5 0 0 1 10 0v2M9 11a3 3 0 0 1 6 0v4c0 2-1 4-2 5M12 11v4c0 2-.5 3-1.5 4.5M5 14c0 2 .5 3.5 1.5 5M17 15c0 1.5-.3 3-1 4"/>'
 };
 const APPS=[
@@ -726,7 +727,8 @@ const APPS=[
  ['despesas-pessoais-html','Despesas Pessoais','pessoal','wallet'],
  ['inventariofamiliar','Inventário Familiar','pessoal','box'],
  ['nutriviva','NutriViva','pessoal','apple'],
- ['planejadordeviagem','Planejador de Viagem','pessoal','plane']
+ ['planejadordeviagem','Planejador de Viagem','pessoal','plane'],
+ ['cofre-de-senhas','Cofre de Senhas','pessoal','lock']
 ];
 const KNOWN=Object.fromEntries(APPS.map(a=>[a[0],{id:a[0],name:a[1],area:a[2],icon:a[3]}]));
 let byId={...KNOWN};
