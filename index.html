@@ -589,8 +589,9 @@ body.av-open{overflow:hidden}
           <h4 id="oFormT" style="margin:0;font-size:15px">Novo aviso ao abrir apps</h4>
           <label>Título<input class="mfield" name="tt" required maxlength="120"></label>
           <label>Mensagem<textarea class="mfield" name="bd" maxlength="4000" placeholder="Links colados no texto viram clicáveis"></textarea></label>
+          <label>Quando mostrar<select class="mfield" name="when"><option value="abrir">Ao abrir o app pela Área de Trabalho</option><option value="antes">No app, antes do login</option><option value="depois">No app, depois do login</option></select></label>
           <div class="g2"><label>Prioridade<select class="mfield" name="prio"><option value="normal">Normal</option><option value="importante">Importante</option><option value="urgente">Urgente</option></select></label>
-          <label>Para<select class="mfield" name="aud"><option value="todos">Todos</option><option value="equipe">Só adm. e masters</option></select></label></div>
+          <label id="oAudRow">Para<select class="mfield" name="aud"><option value="todos">Todos</option><option value="equipe">Só adm. e masters</option></select></label></div>
           <div class="g2"><label>Mostrar de<input class="mfield" name="from" type="date" required></label><label>Até<input class="mfield" name="until" type="date"></label></div>
           <div class="row" style="margin-top:-4px"><span class="hint" style="margin:0">Período rápido:</span><button class="mini" type="button" data-oper="1">1 dia</button><button class="mini" type="button" data-oper="7">7 dias</button><button class="mini" type="button" data-oper="15">15 dias</button><button class="mini" type="button" data-oper="30">30 dias</button><button class="mini" type="button" data-oper="0">sem data final</button></div>
           <div class="g2"><label>Em quais apps<select class="mfield" name="onOpen"><option value="todos">Em todos os apps</option><option value="alguns">Escolher os apps…</option></select></label>
@@ -649,7 +650,7 @@ body.av-open{overflow:hidden}
   <div class="panel">
     <div class="ph"><h3 id="openNT">Aviso</h3><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="pb onote"><div id="openNList" class="onote"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn" type="button" data-close>Cancelar</button><button class="btn prime" type="button" id="openNGo">Entendi, abrir o app</button></div></div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn" type="button" data-close>Cancelar</button><button class="btn prime" type="button" id="openNGo">OK</button></div></div>
   </div>
 </div>
 <div class="win" id="winImg" role="dialog" aria-modal="true" aria-labelledby="imgT">
@@ -1359,49 +1360,63 @@ const renderONotes=()=>{const L=oNotes().sort((a,b)=>({ativo:0,agendado:1,encerr
   oList.innerHTML=L.length?L.map(n=>{const st=oState(n);
     return `<li class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}${st==='encerrado'?' old':''}" data-oid="${esc(n.id)}"><div class="nh"><b>${esc(n.title)}</b><span class="tag ${st==='ativo'?'new':''}" ${st==='encerrado'?'style="background:var(--line);color:var(--mute)"':''}>${st==='ativo'?'Ativo':st==='agendado'?'Agendado':'Encerrado'}</span></div>
     ${n.body?`<p>${linkify(n.body)}</p>`:''}
-    <small class="nmeta">${n.from?`De ${esc(dBR(n.from))} `:''}${n.until?`até ${esc(dBR(n.until))}`:'sem data final'} · ${esc(oAppsTxt(n))} · ${n.freq==='uma'?'só na 1ª vez':'toda vez'}${n.aud==='equipe'?' · só adm. e masters':''} · por ${esc(n.by||'')}</small>
+    <small class="nmeta">${n.from?`De ${esc(dBR(n.from))} `:''}${n.until?`até ${esc(dBR(n.until))}`:'sem data final'} · ${esc(oAppsTxt(n))} · ${n.when==='antes'?'no app, antes do login':n.when==='depois'?'no app, depois do login':'ao abrir pela Área de Trabalho'} · ${n.freq==='uma'?'só na 1ª vez':'toda vez'}${n.aud==='equipe'?' · só adm. e masters':''} · por ${esc(n.by||'')}</small>
     ${canEditN(n)?`<div class="nact"><button class="mini" type="button" data-oedit>editar</button><button class="mini danger" type="button" data-odel>${oDel===n.id?'confirmar exclusão':'excluir'}</button></div>`:''}</li>`}).join('')
     :'<li class="hint" style="margin:0">Nenhum aviso cadastrado.</li>'};
 const renderOApps=sel=>{sel=new Set(sel||[]);
   oAppList.innerHTML=AREAS.map(a=>{const ids=(layout[a.id]||[]).filter(id=>byId[id]&&!purged.has(id));if(!ids.length)return '';
     return `<h5><i style="background:${a.c}"></i>${esc(a.name)}</h5>`+ids.map(id=>`<label class="chk"><input type="checkbox" name="oapp" value="${esc(id)}"${sel.has(id)?' checked':''}> ${esc(byId[id].name)}</label>`).join('')}).join('')||'<p class="hint">Nenhum app.</p>'};
-const syncOApps=()=>{document.getElementById('oAppsBox').hidden=oForm.elements.onOpen.value!=='alguns'};
+const syncOApps=()=>{const E=oForm.elements;document.getElementById('oAppsBox').hidden=E.onOpen.value!=='alguns';
+  // Dentro do app não se sabe o nível da pessoa: o aviso vale para todos.
+  const noAud=E.when.value!=='abrir';document.getElementById('oAudRow').hidden=noAud;if(noAud)E.aud.value='todos'};
 const openOForm=n=>{oEdit=n?n.id:null;oForm.reset();const E=oForm.elements;document.getElementById('oFormT').textContent=n?'Editar aviso ao abrir apps':'Novo aviso ao abrir apps';
   E.from.value=todayL();
-  if(n){E.tt.value=n.title;E.bd.value=n.body||'';E.prio.value=n.prio||'normal';E.aud.value=n.aud||'todos';E.from.value=n.from||'';E.until.value=n.until||'';E.onOpen.value=n.onOpen==='alguns'?'alguns':'todos';E.freq.value=n.freq||'sempre'}
+  if(n){E.tt.value=n.title;E.bd.value=n.body||'';E.prio.value=n.prio||'normal';E.aud.value=n.aud||'todos';E.from.value=n.from||'';E.until.value=n.until||'';E.onOpen.value=n.onOpen==='alguns'?'alguns':'todos';E.freq.value=n.freq||'sempre';E.when.value=n.when||'abrir'}
   renderOApps(n&&n.onOpen==='alguns'?n.apps:[]);syncOApps();oForm.hidden=false;document.getElementById('oNew').hidden=true;oForm.scrollIntoView({block:'nearest'});E.tt.focus()};
 const closeOForm=()=>{oForm.hidden=true;oEdit=null;document.getElementById('oNew').hidden=false};
 document.getElementById('oNew').addEventListener('click',()=>openOForm(null));
 document.getElementById('oCancel').addEventListener('click',closeOForm);
-oForm.elements.onOpen.addEventListener('change',syncOApps);
+oForm.elements.onOpen.addEventListener('change',syncOApps);oForm.elements.when.addEventListener('change',syncOApps);
 oForm.addEventListener('click',e=>{const b=e.target.closest('[data-oapps]');if(b){oForm.querySelectorAll('[name=oapp]').forEach(x=>x.checked=b.dataset.oapps==='1');return}
   const p=e.target.closest('[data-oper]');if(p){const E=oForm.elements,d=+p.dataset.oper;if(!E.from.value)E.from.value=todayL();
     if(!d){E.until.value='';return}const f=new Date(E.from.value+'T12:00');f.setDate(f.getDate()+d-1);E.until.value=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`}});
 oForm.addEventListener('submit',e=>{e.preventDefault();if(!isMgr())return;const E=oForm.elements;
-  const data={kind:'abrir',title:E.tt.value.trim(),body:E.bd.value.trim(),prio:E.prio.value,aud:E.aud.value,from:E.from.value,until:E.until.value,onOpen:E.onOpen.value,freq:E.freq.value,
+  const data={kind:'abrir',when:E.when.value,title:E.tt.value.trim(),body:E.bd.value.trim(),prio:E.prio.value,aud:E.aud.value,from:E.from.value,until:E.until.value,onOpen:E.onOpen.value,freq:E.freq.value,
     apps:E.onOpen.value==='alguns'?[...oForm.querySelectorAll('[name=oapp]:checked')].map(x=>x.value):[]};
   if(!data.title)return;
   if(data.until&&data.from&&data.until<data.from){showToast('A data final não pode ser antes da data inicial.',false);return}
   if(data.onOpen==='alguns'&&!data.apps.length){showToast('Escolha pelo menos um app para mostrar o aviso.',false);return}
   if(oEdit){const n=notices.find(x=>x.id===oEdit);if(!n||!canEditN(n))return;Object.assign(n,data,{edited:Date.now()})}
   else notices.push({id:'o'+Date.now().toString(36),...data,by:me.name,byId:me.id,t:Date.now()});
-  store.set('notices',notices);const was=oEdit;closeOForm();renderONotes();showToast(was?'Aviso atualizado.':'Aviso salvo.',false)});
+  store.set('notices',notices);pubApps(true);const was=oEdit;closeOForm();renderONotes();showToast(was?'Aviso atualizado.':'Aviso salvo.',false)});
 oList.addEventListener('click',e=>{const li=e.target.closest('[data-oid]');if(!li)return;const n=notices.find(x=>x.id===li.dataset.oid);if(!n||!canEditN(n))return;
   if(e.target.closest('[data-oedit]')){openOForm(n);return}
   if(e.target.closest('[data-odel]')){if(oDel!==n.id){oDel=n.id;renderONotes();return}
-    notices=notices.filter(x=>x!==n);oDel=null;store.set('notices',notices);renderONotes();showToast('Aviso excluído.',false)}});
+    notices=notices.filter(x=>x!==n);oDel=null;store.set('notices',notices);pubApps(true);renderONotes();showToast('Aviso excluído.',false)}});
 document.getElementById('gearBtn').addEventListener('click',()=>{closeOForm();renderONotes()});
-addEventListener('storechange',e=>{if(e.detail==='notices')renderONotes()});
+addEventListener('storechange',e=>{if(e.detail==='notices'){renderONotes();pubApps(false)}});
+// Avisos "no app" (antes/depois do login): publicados em config/avisos (leitura pública) para o aviso.js de cada app,
+// e numa cópia neste navegador (os apps ficam no mesmo endereço github.io e leem essa cópia se o banco não responder).
+const APPS_LS='eguilherme88.areaDeTrabalho.avisosApps';let pubWarned=false;
+const pubApps=fromSave=>{const t=todayL();
+  const list=notices.filter(n=>n.kind==='abrir'&&(n.when==='antes'||n.when==='depois')&&(n.when==='antes'||n.aud!=='equipe')&&!(n.until&&n.until<t))
+    .map(n=>({id:n.id,title:n.title,body:n.body||'',prio:n.prio||'normal',from:n.from||'',until:n.until||'',when:n.when,freq:n.freq||'sempre',
+      paths:n.onOpen==='alguns'?(n.apps||[]).map(id=>(byId[id]&&byId[id].path)||id):null}));
+  const json=JSON.stringify({list,paths:Object.values(byId).map(x=>x.path||x.id)});
+  const prev=(()=>{try{return localStorage.getItem(APPS_LS)}catch(e){return null}})();
+  try{localStorage.setItem(APPS_LS,json)}catch(e){}
+  if(cloudOn&&isMgr()&&(fromSave||prev!==json))F.setDoc(F.doc(db,'config','avisos'),{json,t:Date.now(),byId:me.id}).catch(e=>{console.warn(e);
+    if(!pubWarned&&e&&e.code==='permission-denied'){pubWarned=true;showToast('Aviso salvo. Para ele aparecer nos apps em outros aparelhos, falta publicar as regras novas do banco (firestore.rules).',false)}})};
+pubApps(false);
 // Ao clicar num app: mostra os avisos ativos dele antes de abrir.
 const ackOpen=new Set(ustore.get('ackOpen',[]));
-openNotesFor=id=>oNotes().filter(n=>oState(n)==='ativo'&&(n.onOpen!=='alguns'||(n.apps||[]).includes(id))&&!(n.freq==='uma'&&ackOpen.has(n.id)));
+openNotesFor=id=>oNotes().filter(n=>(n.when||'abrir')==='abrir'&&oState(n)==='ativo'&&(n.onOpen!=='alguns'||(n.apps||[]).includes(id))&&!(n.freq==='uma'&&ackOpen.has(n.id)));
 const winOpenN=document.getElementById('winOpenN');let openNPend=null;
 showOpenNotes=(ap,pend)=>{const name=(byId[ap.dataset.id]||{}).name||ap.title;openNPend={href:ap.href,name,ids:pend.map(n=>n.id)};
   document.getElementById('openNT').textContent=pend.length>1?`${pend.length} avisos antes de abrir`:'Aviso antes de abrir';
   document.getElementById('openNList').innerHTML=`<div class="oapp">${esc(name)}</div>`+pend.map(n=>`<div class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}"><div class="nh"><b>${esc(n.title)}</b>${n.prio==='urgente'?'<span class="tag pr">Urgente</span>':n.prio==='importante'?'<span class="tag pr">Importante</span>':''}</div>
     ${n.body?`<p>${linkify(n.body)}</p>`:''}<small class="nmeta">${esc(n.by||'')}${n.until?` · até ${esc(dBR(n.until))}`:''}</small></div>`).join('');
-  document.getElementById('openNGo').textContent=`Entendi, abrir ${name}`;
-  winOpenN.classList.add('open');document.getElementById('openNGo').focus()};
+    winOpenN.classList.add('open');document.getElementById('openNGo').focus()};
 document.getElementById('openNGo').addEventListener('click',()=>{const p=openNPend;if(!p)return;openNPend=null;winOpenN.classList.remove('open');
   p.ids.forEach(id=>ackOpen.add(id));ustore.set('ackOpen',[...ackOpen].filter(id=>notices.some(n=>n.id===id)));
   if(isMobileDev())openAppView(p.href,p.name);else window.open(p.href,'_blank','noopener')});
