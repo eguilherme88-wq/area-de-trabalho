@@ -536,9 +536,6 @@ body.av-open{overflow:hidden}
       <label>Texto do botão do link<input class="mfield" name="linkTxt" maxlength="60" placeholder="Ex.: Ver documento"></label>
       <div class="g2"><label>Prioridade<select class="mfield" name="prio"><option value="normal">Normal</option><option value="importante">Importante</option><option value="urgente">Urgente</option></select></label>
       <label>Para<select class="mfield" name="aud"><option value="todos">Todos</option><option value="equipe">Só adm. e masters</option></select></label></div>
-      <div class="g2"><label>Mostrar ao abrir apps<select class="mfield" name="onOpen"><option value="">Não (só no painel)</option><option value="todos">Em todos os apps</option><option value="alguns">Escolher os apps…</option></select></label>
-      <label id="nFreqRow" hidden>Frequência<select class="mfield" name="freq"><option value="sempre">Toda vez que abrir</option><option value="uma">Só na 1ª vez (por pessoa)</option></select></label></div>
-      <div id="nAppsBox" hidden style="display:grid;gap:6px"><div class="row"><span style="font-size:13px;font-weight:600;flex:1">Apps que mostram o aviso</span><button class="mini" type="button" data-napps="1">marcar todos</button><button class="mini" type="button" data-napps="0">desmarcar</button></div><div class="nappl" id="nAppList"></div></div>
       <div class="g2"><label>Válido até<input class="mfield" name="until" type="date"></label><label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" name="pin"> Fixar no topo</label></div>
       <div class="row"><button class="btn prime" type="submit">Publicar</button><button class="btn" type="button" id="nCancel">Cancelar</button></div>
     </form>
@@ -582,6 +579,25 @@ body.av-open{overflow:hidden}
       <section id="cfgIcons">
         <h4>Ícones</h4>
         <div class="seg" id="viewSeg"><button data-view="">Médio</button><button data-view="small">Pequeno</button><button data-view="list">Lista</button></div>
+      </section>
+      <section id="cfgOpenN">
+        <h4>Avisos ao abrir apps</h4>
+        <p class="hint" style="margin:0 0 10px">Aparecem numa janela quando alguém abre um app, antes do app carregar. Não aparecem no painel lateral de Avisos.</p>
+        <ul class="nlist" id="oList"></ul>
+        <button class="btn prime" type="button" id="oNew" style="margin-top:10px">+ Novo aviso ao abrir apps</button>
+        <form class="nform" id="oForm" hidden style="margin-top:10px">
+          <h4 id="oFormT" style="margin:0;font-size:15px">Novo aviso ao abrir apps</h4>
+          <label>Título<input class="mfield" name="tt" required maxlength="120"></label>
+          <label>Mensagem<textarea class="mfield" name="bd" maxlength="4000" placeholder="Links colados no texto viram clicáveis"></textarea></label>
+          <div class="g2"><label>Prioridade<select class="mfield" name="prio"><option value="normal">Normal</option><option value="importante">Importante</option><option value="urgente">Urgente</option></select></label>
+          <label>Para<select class="mfield" name="aud"><option value="todos">Todos</option><option value="equipe">Só adm. e masters</option></select></label></div>
+          <div class="g2"><label>Mostrar de<input class="mfield" name="from" type="date" required></label><label>Até<input class="mfield" name="until" type="date"></label></div>
+          <div class="row" style="margin-top:-4px"><span class="hint" style="margin:0">Período rápido:</span><button class="mini" type="button" data-oper="1">1 dia</button><button class="mini" type="button" data-oper="7">7 dias</button><button class="mini" type="button" data-oper="15">15 dias</button><button class="mini" type="button" data-oper="30">30 dias</button><button class="mini" type="button" data-oper="0">sem data final</button></div>
+          <div class="g2"><label>Em quais apps<select class="mfield" name="onOpen"><option value="todos">Em todos os apps</option><option value="alguns">Escolher os apps…</option></select></label>
+          <label>Frequência<select class="mfield" name="freq"><option value="sempre">Toda vez que abrir</option><option value="uma">Só na 1ª vez (por pessoa)</option></select></label></div>
+          <div id="oAppsBox" hidden style="display:grid;gap:6px"><div class="row"><span style="font-size:13px;font-weight:600;flex:1">Apps que mostram o aviso</span><button class="mini" type="button" data-oapps="1">marcar todos</button><button class="mini" type="button" data-oapps="0">desmarcar</button></div><div class="nappl" id="oAppList"></div></div>
+          <div class="row"><button class="btn prime" type="submit">Salvar</button><button class="btn" type="button" id="oCancel">Cancelar</button></div>
+        </form>
       </section>
       <section id="cfgAreas">
         <h4>Áreas</h4>
@@ -1278,7 +1294,7 @@ const nList=document.getElementById('nList'),nForm=document.getElementById('nFor
 let nEdit=null,nDel=null,nImg='';const seen=new Set(ustore.get('seen',[]));
 const todayL=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const isOld=n=>!!n.until&&n.until<todayL();
-const visN=()=>notices.filter(n=>(n.aud!=='equipe'||isMgr())&&!isOld(n)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
+const visN=()=>notices.filter(n=>n.kind!=='abrir'&&(n.aud!=='equipe'||isMgr())&&!isOld(n)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
 const canEditN=n=>me.level==='admin'||(me.level==='master'&&n.byId===me.id);
 const safeUrl=u=>/^https?:\/\/\S+$/i.test(u||'')?u:'';
 const safeImg=u=>/^(https?:\/\/\S+|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/i.test(u||'')?u:'';
@@ -1294,7 +1310,7 @@ const renderNotes=()=>{const L=visN();
     ${img?`<button class="nimg" type="button" data-zoom aria-label="Ampliar figura"><img src="${esc(img)}" alt="" loading="lazy"></button>`:''}
     ${n.body?`<p>${linkify(n.body)}</p>`:''}
     ${link?`<a class="nlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.linkTxt||hostOf(link))} <span aria-hidden="true">↗</span></a>`:''}
-    <small class="nmeta">${(()=>{const a=users.find(x=>x.id===n.byId);return a?`<span class="av mini2 lv-${a.level}">${avIn(a)}</span>`:''})()}${esc(n.by||'')} · ${esc(fmtN(n.t))}${n.until?` · ${old?'expirou em':'até'} ${esc(dBR(n.until))}`:''}${n.aud==='equipe'?' · só adm. e masters':''}${n.onOpen==='todos'?' · aparece ao abrir qualquer app':n.onOpen==='alguns'?` · aparece ao abrir: ${esc((n.apps||[]).map(id=>(byId[id]||{}).name||id).join(', '))}`:''}${n.onOpen&&n.freq==='uma'?' (só na 1ª vez)':''}</small>
+    <small class="nmeta">${(()=>{const a=users.find(x=>x.id===n.byId);return a?`<span class="av mini2 lv-${a.level}">${avIn(a)}</span>`:''})()}${esc(n.by||'')} · ${esc(fmtN(n.t))}${n.until?` · ${old?'expirou em':'até'} ${esc(dBR(n.until))}`:''}${n.aud==='equipe'?' · só adm. e masters':''}</small>
     ${canEditN(n)?`<div class="nact"><button class="mini" type="button" data-nedit>editar</button><button class="mini" type="button" data-npin>${n.pin?'desafixar':'fixar no topo'}</button><button class="mini danger" type="button" data-ndel>${nDel===n.id?'confirmar exclusão':'excluir'}</button></div>`:''}</li>`}).join('')
     :`<li class="hint" style="text-align:center;margin:24px 0">Nenhum aviso no momento.${isMgr()?'<br>Use “+ Novo” para publicar.':''}</li>`;
   nBadgeUp()};
@@ -1304,33 +1320,8 @@ document.getElementById('notesTab').addEventListener('click',()=>setNotes(!docum
 document.getElementById('notesClose').addEventListener('click',()=>setNotes(false));
 const setPrev=src=>{nImg=src||'';nPrev.hidden=!nImg;const im=nPrev.querySelector('img');if(nImg)im.src=nImg;else im.removeAttribute('src')};
 const openNForm=n=>{nEdit=n?n.id:null;nForm.reset();const E=nForm.elements;document.getElementById('nFormT').textContent=n?'Editar aviso':'Novo aviso';
-  if(n){E.tt.value=n.title;E.bd.value=n.body||'';E.link.value=n.link||'';E.linkTxt.value=n.linkTxt||'';E.prio.value=n.prio||'normal';E.aud.value=n.aud||'todos';E.until.value=n.until||'';E.pin.checked=!!n.pin;if(n.img&&!n.img.startsWith('data:'))E.imgUrl.value=n.img;E.onOpen.value=n.onOpen||'';E.freq.value=n.freq||'sempre'}
-  renderNApps(n&&n.onOpen==='alguns'?n.apps:[]);syncOnOpen();
+  if(n){E.tt.value=n.title;E.bd.value=n.body||'';E.link.value=n.link||'';E.linkTxt.value=n.linkTxt||'';E.prio.value=n.prio||'normal';E.aud.value=n.aud||'todos';E.until.value=n.until||'';E.pin.checked=!!n.pin;if(n.img&&!n.img.startsWith('data:'))E.imgUrl.value=n.img}
   setPrev(n?n.img:'');nForm.hidden=false;if(!document.body.classList.contains('notes-open'))setNotes(true);document.getElementById('notesBody').scrollTop=0;E.tt.focus()};
-// ---- Aviso ao abrir apps ----
-const nAppList=document.getElementById('nAppList');
-const renderNApps=sel=>{sel=new Set(sel||[]);
-  nAppList.innerHTML=AREAS.map(a=>{const ids=(layout[a.id]||[]).filter(id=>byId[id]&&!purged.has(id));if(!ids.length)return '';
-    return `<h5><i style="background:${a.c}"></i>${esc(a.name)}</h5>`+ids.map(id=>`<label class="chk"><input type="checkbox" name="napp" value="${esc(id)}"${sel.has(id)?' checked':''}> ${esc(byId[id].name)}</label>`).join('')}).join('')||'<p class="hint">Nenhum app.</p>'};
-const syncOnOpen=()=>{const v=nForm.elements.onOpen.value;document.getElementById('nFreqRow').hidden=!v;document.getElementById('nAppsBox').hidden=v!=='alguns'};
-nForm.elements.onOpen.addEventListener('change',syncOnOpen);
-nForm.addEventListener('click',e=>{const b=e.target.closest('[data-napps]');if(b)nForm.querySelectorAll('[name=napp]').forEach(x=>x.checked=b.dataset.napps==='1')});
-const ackOpen=new Set(ustore.get('ackOpen',[]));
-openNotesFor=id=>visN().filter(n=>(n.onOpen==='todos'||(n.onOpen==='alguns'&&(n.apps||[]).includes(id)))&&!(n.freq==='uma'&&ackOpen.has(n.id)));
-const winOpenN=document.getElementById('winOpenN');let openNPend=null;
-showOpenNotes=(ap,pend)=>{const name=(byId[ap.dataset.id]||{}).name||ap.title;openNPend={href:ap.href,name,ids:pend.map(n=>n.id)};
-  document.getElementById('openNT').textContent=pend.length>1?`${pend.length} avisos antes de abrir`:'Aviso antes de abrir';
-  document.getElementById('openNList').innerHTML=`<div class="oapp">${esc(name)}</div>`+pend.map(n=>{const img=safeImg(n.img),link=safeUrl(n.link);
-    return `<div class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}"><div class="nh"><b>${esc(n.title)}</b>${n.prio==='urgente'?'<span class="tag pr">Urgente</span>':n.prio==='importante'?'<span class="tag pr">Importante</span>':''}</div>
-    ${img?`<img src="${esc(img)}" alt="" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px">`:''}
-    ${n.body?`<p>${linkify(n.body)}</p>`:''}
-    ${link?`<a class="nlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.linkTxt||hostOf(link))} <span aria-hidden="true">↗</span></a>`:''}
-    <small class="nmeta">${esc(n.by||'')} · ${esc(fmtN(n.t))}</small></div>`}).join('');
-  document.getElementById('openNGo').textContent=`Entendi, abrir ${name}`;
-  winOpenN.classList.add('open');document.getElementById('openNGo').focus()};
-document.getElementById('openNGo').addEventListener('click',()=>{const p=openNPend;if(!p)return;openNPend=null;winOpenN.classList.remove('open');
-  p.ids.forEach(id=>{ackOpen.add(id);seen.add(id)});ustore.set('ackOpen',[...ackOpen].filter(id=>notices.some(n=>n.id===id)));ustore.set('seen',[...seen].filter(id=>notices.some(n=>n.id===id)));nBadgeUp();
-  if(isMobileDev())openAppView(p.href,p.name);else window.open(p.href,'_blank','noopener')});
 const closeNForm=()=>{nForm.hidden=true;nEdit=null;setPrev('')};
 document.getElementById('nNew').addEventListener('click',()=>openNForm(null));
 document.getElementById('nCancel').addEventListener('click',closeNForm);
@@ -1344,9 +1335,8 @@ document.getElementById('nImgFile').addEventListener('change',e=>{const f=e.targ
   img.onerror=()=>{URL.revokeObjectURL(url);showToast('Não foi possível ler essa imagem.',false)};img.src=url});
 nForm.addEventListener('submit',e=>{e.preventDefault();if(!isMgr())return;const E=nForm.elements;
   let link=E.link.value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
-  const data={title:E.tt.value.trim(),body:E.bd.value.trim(),img:safeImg(nImg),link:safeUrl(link),linkTxt:E.linkTxt.value.trim(),prio:E.prio.value,aud:E.aud.value,until:E.until.value,pin:E.pin.checked,onOpen:E.onOpen.value,freq:E.freq.value,apps:E.onOpen.value==='alguns'?[...nForm.querySelectorAll('[name=napp]:checked')].map(x=>x.value):[]};
-  if(!data.title)return;
-  if(data.onOpen==='alguns'&&!data.apps.length){showToast('Escolha pelo menos um app para mostrar o aviso.',false);return}const before=JSON.stringify(notices);let id=nEdit;
+  const data={title:E.tt.value.trim(),body:E.bd.value.trim(),img:safeImg(nImg),link:safeUrl(link),linkTxt:E.linkTxt.value.trim(),prio:E.prio.value,aud:E.aud.value,until:E.until.value,pin:E.pin.checked};
+  if(!data.title)return;const before=JSON.stringify(notices);let id=nEdit;
   if(nEdit){const n=notices.find(x=>x.id===nEdit);if(!n||!canEditN(n))return;Object.assign(n,data,{edited:Date.now()})}
   else{id='n'+Date.now().toString(36);notices.push({id,...data,by:me.name,byId:me.id,t:Date.now()})}
   if(!store.set('notices',notices)){notices=JSON.parse(before);showToast('Sem espaço para salvar. Use uma figura menor ou um link de figura.',false);return}
@@ -1359,6 +1349,62 @@ nList.addEventListener('click',e=>{const li=e.target.closest('[data-nid]');if(!l
   if(e.target.closest('[data-ndel]')){if(nDel!==n.id){nDel=n.id;renderNotes();return}
     notices=notices.filter(x=>x!==n);nDel=null;store.set('notices',notices);renderNotes();showToast('Aviso excluído.',false)}});
 addEventListener('storechange',e=>{if(e.detail==='notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
+// ===== Avisos ao abrir apps (ficam em Configurações, separados do painel lateral) =====
+const oList=document.getElementById('oList'),oForm=document.getElementById('oForm'),oAppList=document.getElementById('oAppList');let oEdit=null,oDel=null;
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const oState=n=>n.from&&n.from>todayL()?'agendado':isOld(n)?'encerrado':'ativo';
+const oNotes=()=>notices.filter(n=>n.kind==='abrir'&&(n.aud!=='equipe'||isMgr()));
+const oAppsTxt=n=>n.onOpen==='alguns'?(n.apps||[]).map(id=>(byId[id]||{}).name||id).join(', '):'todos os apps';
+const renderONotes=()=>{const L=oNotes().sort((a,b)=>({ativo:0,agendado:1,encerrado:2}[oState(a)]-{ativo:0,agendado:1,encerrado:2}[oState(b)])||b.t-a.t);
+  oList.innerHTML=L.length?L.map(n=>{const st=oState(n);
+    return `<li class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}${st==='encerrado'?' old':''}" data-oid="${esc(n.id)}"><div class="nh"><b>${esc(n.title)}</b><span class="tag ${st==='ativo'?'new':''}" ${st==='encerrado'?'style="background:var(--line);color:var(--mute)"':''}>${st==='ativo'?'Ativo':st==='agendado'?'Agendado':'Encerrado'}</span></div>
+    ${n.body?`<p>${linkify(n.body)}</p>`:''}
+    <small class="nmeta">${n.from?`De ${esc(dBR(n.from))} `:''}${n.until?`até ${esc(dBR(n.until))}`:'sem data final'} · ${esc(oAppsTxt(n))} · ${n.freq==='uma'?'só na 1ª vez':'toda vez'}${n.aud==='equipe'?' · só adm. e masters':''} · por ${esc(n.by||'')}</small>
+    ${canEditN(n)?`<div class="nact"><button class="mini" type="button" data-oedit>editar</button><button class="mini danger" type="button" data-odel>${oDel===n.id?'confirmar exclusão':'excluir'}</button></div>`:''}</li>`}).join('')
+    :'<li class="hint" style="margin:0">Nenhum aviso cadastrado.</li>'};
+const renderOApps=sel=>{sel=new Set(sel||[]);
+  oAppList.innerHTML=AREAS.map(a=>{const ids=(layout[a.id]||[]).filter(id=>byId[id]&&!purged.has(id));if(!ids.length)return '';
+    return `<h5><i style="background:${a.c}"></i>${esc(a.name)}</h5>`+ids.map(id=>`<label class="chk"><input type="checkbox" name="oapp" value="${esc(id)}"${sel.has(id)?' checked':''}> ${esc(byId[id].name)}</label>`).join('')}).join('')||'<p class="hint">Nenhum app.</p>'};
+const syncOApps=()=>{document.getElementById('oAppsBox').hidden=oForm.elements.onOpen.value!=='alguns'};
+const openOForm=n=>{oEdit=n?n.id:null;oForm.reset();const E=oForm.elements;document.getElementById('oFormT').textContent=n?'Editar aviso ao abrir apps':'Novo aviso ao abrir apps';
+  E.from.value=todayL();
+  if(n){E.tt.value=n.title;E.bd.value=n.body||'';E.prio.value=n.prio||'normal';E.aud.value=n.aud||'todos';E.from.value=n.from||'';E.until.value=n.until||'';E.onOpen.value=n.onOpen==='alguns'?'alguns':'todos';E.freq.value=n.freq||'sempre'}
+  renderOApps(n&&n.onOpen==='alguns'?n.apps:[]);syncOApps();oForm.hidden=false;document.getElementById('oNew').hidden=true;oForm.scrollIntoView({block:'nearest'});E.tt.focus()};
+const closeOForm=()=>{oForm.hidden=true;oEdit=null;document.getElementById('oNew').hidden=false};
+document.getElementById('oNew').addEventListener('click',()=>openOForm(null));
+document.getElementById('oCancel').addEventListener('click',closeOForm);
+oForm.elements.onOpen.addEventListener('change',syncOApps);
+oForm.addEventListener('click',e=>{const b=e.target.closest('[data-oapps]');if(b){oForm.querySelectorAll('[name=oapp]').forEach(x=>x.checked=b.dataset.oapps==='1');return}
+  const p=e.target.closest('[data-oper]');if(p){const E=oForm.elements,d=+p.dataset.oper;if(!E.from.value)E.from.value=todayL();
+    if(!d){E.until.value='';return}const f=new Date(E.from.value+'T12:00');f.setDate(f.getDate()+d-1);E.until.value=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`}});
+oForm.addEventListener('submit',e=>{e.preventDefault();if(!isMgr())return;const E=oForm.elements;
+  const data={kind:'abrir',title:E.tt.value.trim(),body:E.bd.value.trim(),prio:E.prio.value,aud:E.aud.value,from:E.from.value,until:E.until.value,onOpen:E.onOpen.value,freq:E.freq.value,
+    apps:E.onOpen.value==='alguns'?[...oForm.querySelectorAll('[name=oapp]:checked')].map(x=>x.value):[]};
+  if(!data.title)return;
+  if(data.until&&data.from&&data.until<data.from){showToast('A data final não pode ser antes da data inicial.',false);return}
+  if(data.onOpen==='alguns'&&!data.apps.length){showToast('Escolha pelo menos um app para mostrar o aviso.',false);return}
+  if(oEdit){const n=notices.find(x=>x.id===oEdit);if(!n||!canEditN(n))return;Object.assign(n,data,{edited:Date.now()})}
+  else notices.push({id:'o'+Date.now().toString(36),...data,by:me.name,byId:me.id,t:Date.now()});
+  store.set('notices',notices);const was=oEdit;closeOForm();renderONotes();showToast(was?'Aviso atualizado.':'Aviso salvo.',false)});
+oList.addEventListener('click',e=>{const li=e.target.closest('[data-oid]');if(!li)return;const n=notices.find(x=>x.id===li.dataset.oid);if(!n||!canEditN(n))return;
+  if(e.target.closest('[data-oedit]')){openOForm(n);return}
+  if(e.target.closest('[data-odel]')){if(oDel!==n.id){oDel=n.id;renderONotes();return}
+    notices=notices.filter(x=>x!==n);oDel=null;store.set('notices',notices);renderONotes();showToast('Aviso excluído.',false)}});
+document.getElementById('gearBtn').addEventListener('click',()=>{closeOForm();renderONotes()});
+addEventListener('storechange',e=>{if(e.detail==='notices')renderONotes()});
+// Ao clicar num app: mostra os avisos ativos dele antes de abrir.
+const ackOpen=new Set(ustore.get('ackOpen',[]));
+openNotesFor=id=>oNotes().filter(n=>oState(n)==='ativo'&&(n.onOpen!=='alguns'||(n.apps||[]).includes(id))&&!(n.freq==='uma'&&ackOpen.has(n.id)));
+const winOpenN=document.getElementById('winOpenN');let openNPend=null;
+showOpenNotes=(ap,pend)=>{const name=(byId[ap.dataset.id]||{}).name||ap.title;openNPend={href:ap.href,name,ids:pend.map(n=>n.id)};
+  document.getElementById('openNT').textContent=pend.length>1?`${pend.length} avisos antes de abrir`:'Aviso antes de abrir';
+  document.getElementById('openNList').innerHTML=`<div class="oapp">${esc(name)}</div>`+pend.map(n=>`<div class="ncard p-${n.prio==='urgente'?'urgente':n.prio==='importante'?'importante':'normal'}"><div class="nh"><b>${esc(n.title)}</b>${n.prio==='urgente'?'<span class="tag pr">Urgente</span>':n.prio==='importante'?'<span class="tag pr">Importante</span>':''}</div>
+    ${n.body?`<p>${linkify(n.body)}</p>`:''}<small class="nmeta">${esc(n.by||'')}${n.until?` · até ${esc(dBR(n.until))}`:''}</small></div>`).join('');
+  document.getElementById('openNGo').textContent=`Entendi, abrir ${name}`;
+  winOpenN.classList.add('open');document.getElementById('openNGo').focus()};
+document.getElementById('openNGo').addEventListener('click',()=>{const p=openNPend;if(!p)return;openNPend=null;winOpenN.classList.remove('open');
+  p.ids.forEach(id=>ackOpen.add(id));ustore.set('ackOpen',[...ackOpen].filter(id=>notices.some(n=>n.id===id)));
+  if(isMobileDev())openAppView(p.href,p.name);else window.open(p.href,'_blank','noopener')});
 // Aviso vencido some sozinho na virada do dia, mesmo com o painel aberto.
 let nDay=todayL();setInterval(()=>{const d=todayL();if(d!==nDay){nDay=d;renderNotes();nBadgeUp()}},60000);
 show('nNew',isMgr());renderNotes();
@@ -1368,7 +1414,7 @@ if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true)
 show('editBtn',can('organizar'));show('reset',can('organizar'));show('openFiles',can('arquivos'));show('inflBtn',can('inflacao'));show('usd',can('dolar'));
 show('usersBtn',isMgr());
 show('cfgLogo',can('logo'));show('logoAdminBox',me.level==='admin');show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
-show('gearBtn',can('logo')||can('aparencia')||can('areas'));
+show('cfgOpenN',isMgr());show('gearBtn',can('logo')||can('aparencia')||can('areas')||isMgr());
 if(!can('organizar'))document.querySelector('main .sub').textContent='Seus apps, organizados por área. Clique para abrir.';
 if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEventListener('click',()=>document.getElementById(me.level==='admin'?'logoFile':'logoFileTeam').click())}
 render();tick();

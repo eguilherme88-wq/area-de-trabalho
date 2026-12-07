@@ -12,4 +12,4 @@ Acesse: https://eguilherme88-wq.github.io/area-de-trabalho/
 - Sem conflito com outros apps: dados salvos com prefixo exclusivo e service worker restrito a `/area-de-trabalho/`
 - Atualização automática: novos repositórios públicos com GitHub Pages aparecem sozinhos na área **Novos**
 - Configurações (engrenagem): logomarca do Administrador e logomarca de Masters e Usuários, nome, 8 temas, modo claro/escuro, ícones médio/pequeno/lista, criar e editar áreas
-- Avisos ao abrir apps: no aviso, escolha **Mostrar ao abrir apps** (todos ou só os apps marcados) e a frequência (toda vez ou só na 1ª vez por pessoa). O aviso aparece antes do app abrir, e o app abre ao tocar em **Entendi**
+- Avisos ao abrir apps (Configurações → **Avisos ao abrir apps**): separados do painel lateral; escolha o período (de/até), em quais apps aparecem (todos ou só os marcados) e a frequência (toda vez ou só na 1ª vez por pessoa). O aviso aparece antes do app abrir, e o app abre ao tocar em **Entendi**
