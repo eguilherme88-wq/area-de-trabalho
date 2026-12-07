@@ -702,7 +702,8 @@ const P={
  wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13h2"/>',
  box:'<path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
  apple:'<path d="M12 7c-3-2-8-1-8 5 0 5 3 9 5 9 1 0 2-.5 3-.5s2 .5 3 .5c2 0 5-4 5-9 0-6-5-7-8-5z"/><path d="M12 7c0-2 1-4 3-4"/>',
- plane:'<path d="M10 14 3 12l1-2 7 1 5-6c1-1 3-1 3 0s0 2-1 3l-6 5 1 7-2 1-2-7z"/>'
+ plane:'<path d="M10 14 3 12l1-2 7 1 5-6c1-1 3-1 3 0s0 2-1 3l-6 5 1 7-2 1-2-7z"/>',
+ finger:'<path d="M7 11a5 5 0 0 1 10 0v2M9 11a3 3 0 0 1 6 0v4c0 2-1 4-2 5M12 11v4c0 2-.5 3-1.5 4.5M5 14c0 2 .5 3.5 1.5 5M17 15c0 1.5-.3 3-1 4"/>'
 };
 const APPS=[
  ['sistema-sst','Sistema SST','sst','shield'],
@@ -866,7 +867,8 @@ const EXTRA_APPS=[
  {id:'sistema-compras-essencis',name:'Compras Essencis',path:'sistema-compras/essencis',repo:'sistema-compras',areaNome:'compras',icon:'tag'},
  {id:'sgi-procedimentos-formularios-essencis',name:'SGI Procedimentos Essencis',path:'sgi-procedimentos-formularios/essencis',repo:'sgi-procedimentos-formularios',areaNome:'qualidade',icon:'contract'},
  {id:'listamestra-essencis',name:'Lista Mestra Essencis',path:'listamestra/essencis',repo:'listamestra',areaNome:'qualidade',icon:'app'},
- {id:'arquivo-morto-essencis',name:'Arquivo Morto Essencis',path:'listamestra/essencis/arquivo-morto',repo:'listamestra',areaNome:'qualidade',icon:'box'}
+ {id:'arquivo-morto-essencis',name:'Arquivo Morto Essencis',path:'listamestra/essencis/arquivo-morto',repo:'listamestra',areaNome:'qualidade',icon:'box'},
+ {id:'sistema-sst-lista-presenca',name:'Lista de Presença',path:'sistema-sst/lista-presenca-biometria',repo:'sistema-sst',areaNome:'Segurança do Trabalho',icon:'finger'}
 ];
 const areaPorNome=n=>{n=String(n||'').trim().toLowerCase();const a=AREAS.find(x=>x.name.trim().toLowerCase()===n);return a?a.id:'novos'};
 const addExtras=(next,repos)=>{for(const x of EXTRA_APPS)if(!repos||repos.has(x.repo))next[x.id]={id:x.id,name:x.name,path:x.path,repo:x.repo,area:areaPorNome(x.areaNome),icon:x.icon};return next};
