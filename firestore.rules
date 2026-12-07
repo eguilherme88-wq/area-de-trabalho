@@ -49,6 +49,11 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (can('areas') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['areas']));
     }
+    // Avisos que aparecem dentro de cada app (antes/depois do login): lidos sem login pelo aviso.js.
+    match /config/avisos {
+      allow read: if true;
+      allow create, update: if isMgr();
+    }
     // Organização dos ícones nas áreas.
     match /config/layout {
       allow read: if active();
