@@ -1380,7 +1380,7 @@ oForm.elements.onOpen.addEventListener('change',syncOApps);oForm.elements.when.a
 oForm.addEventListener('click',e=>{const b=e.target.closest('[data-oapps]');if(b){oForm.querySelectorAll('[name=oapp]').forEach(x=>x.checked=b.dataset.oapps==='1');return}
   const p=e.target.closest('[data-oper]');if(p){const E=oForm.elements,d=+p.dataset.oper;if(!E.from.value)E.from.value=todayL();
     if(!d){E.until.value='';return}const f=new Date(E.from.value+'T12:00');f.setDate(f.getDate()+d-1);E.until.value=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`}});
-oForm.addEventListener('submit',e=>{e.preventDefault();if(!isMgr())return;const E=oForm.elements;
+oForm.addEventListener('submit',e=>{e.preventDefault();if(me.level!=='admin')return;const E=oForm.elements;
   const data={kind:'abrir',when:E.when.value,title:E.tt.value.trim(),body:E.bd.value.trim(),prio:E.prio.value,aud:E.aud.value,from:E.from.value,until:E.until.value,onOpen:E.onOpen.value,freq:E.freq.value,
     apps:E.onOpen.value==='alguns'?[...oForm.querySelectorAll('[name=oapp]:checked')].map(x=>x.value):[]};
   if(!data.title)return;
@@ -1405,7 +1405,7 @@ const pubApps=fromSave=>{const t=todayL();
   const json=JSON.stringify({list,paths:Object.values(byId).map(x=>x.path||x.id)});
   const prev=(()=>{try{return localStorage.getItem(APPS_LS)}catch(e){return null}})();
   try{localStorage.setItem(APPS_LS,json)}catch(e){}
-  if(cloudOn&&isMgr()&&(fromSave||prev!==json))F.setDoc(F.doc(db,'config','avisos'),{json,t:Date.now(),byId:me.id}).catch(e=>{console.warn(e);
+  if(cloudOn&&me.level==='admin'&&(fromSave||prev!==json))F.setDoc(F.doc(db,'config','avisos'),{json,t:Date.now(),byId:me.id}).catch(e=>{console.warn(e);
     if(!pubWarned&&e&&e.code==='permission-denied'){pubWarned=true;showToast('Aviso salvo. Para ele aparecer nos apps em outros aparelhos, falta publicar as regras novas do banco (firestore.rules).',false)}})};
 pubApps(false);
 // Ao clicar num app: mostra os avisos ativos dele antes de abrir.
@@ -1429,7 +1429,7 @@ if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true)
 show('editBtn',can('organizar'));show('reset',can('organizar'));show('openFiles',can('arquivos'));show('inflBtn',can('inflacao'));show('usd',can('dolar'));
 show('usersBtn',isMgr());
 show('cfgLogo',can('logo'));show('logoAdminBox',me.level==='admin');show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
-show('cfgOpenN',isMgr());show('gearBtn',can('logo')||can('aparencia')||can('areas')||isMgr());
+show('cfgOpenN',me.level==='admin');show('gearBtn',can('logo')||can('aparencia')||can('areas')||me.level==='admin');
 if(!can('organizar'))document.querySelector('main .sub').textContent='Seus apps, organizados por área. Clique para abrir.';
 if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEventListener('click',()=>document.getElementById(me.level==='admin'?'logoFile':'logoFileTeam').click())}
 render();tick();
