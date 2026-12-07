@@ -88,14 +88,19 @@
     for (var i = 0; i < l.length; i++) { var r = l[i].getClientRects(); if (r.length && r[0].width > 0 && getComputedStyle(l[i]).visibility !== 'hidden') return true; }
     return false;
   };
+  // Muitos apps carregam os dados do banco antes de desenhar a tela de login, então só
+  // concluímos "já estava logado" quando a página parou de mudar e nenhuma senha apareceu.
   var watchLogin = function (data) {
-    var t0 = Date.now(), sawPw = false, gone = 0;
+    var t0 = Date.now(), sawPw = false, gone = 0, lastMut = Date.now();
+    var mo = null;
+    try { mo = new MutationObserver(function () { lastMut = Date.now(); }); mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true }); } catch (e) { }
+    var fire = function () { clearInterval(tick); if (mo) mo.disconnect(); show(pending(data, 'depois')); };
     var tick = setInterval(function () {
-      var v = pwVisible();
-      if (v) { sawPw = true; gone = 0; return; }
-      if (sawPw) { if (++gone >= 2) { clearInterval(tick); show(pending(data, 'depois')); } return; }
-      // Nenhuma tela de senha em 3 s: já estava logado (ou o app não tem login).
-      if (Date.now() - t0 > 3000) { clearInterval(tick); show(pending(data, 'depois')); }
+      if (pwVisible()) { sawPw = true; gone = 0; return; }
+      if (sawPw) { if (++gone >= 2) fire(); return; }
+      var now = Date.now(), hasContent = document.body && document.body.innerText.trim().length > 20;
+      // Sem tela de senha: espera a página ter conteúdo e ficar 2 s sem mudar (no máximo 20 s).
+      if ((now - t0 > 2500 && hasContent && now - lastMut > 2000) || now - t0 > 20000) fire();
     }, 500);
   };
 
