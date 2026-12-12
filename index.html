@@ -414,7 +414,7 @@ body.av-open{overflow:hidden}
     <p class="sub" id="gSub"></p>
     <form id="gForm" hidden>
       <div id="gBioBox" hidden style="display:grid;gap:8px">
-        <button class="btn prime bioBtn" type="button" id="gBioGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.7"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5a12 12 0 0 1-.9 4.6"/><path d="M5.3 15.5A11 11 0 0 0 5.5 11a6.5 6.5 0 0 1 11.2-4.5"/><path d="M18.5 11v1.5a15 15 0 0 1-.4 3.5"/><path d="M3.6 8.5A9.5 9.5 0 0 1 12 2.5"/></svg><span>Entrar com biometria</span></button>
+        <button class="btn prime bioBtn" type="button" id="gBioGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1M15 10v1M12 10v3.5h-1"/><path d="M9.5 16.5a4 4 0 0 0 5 0"/></svg><span>Entrar com reconhecimento facial</span></button>
         <small id="gBioWho" style="color:var(--mute);text-align:center"></small>
         <p class="gor">ou use e-mail e senha</p>
       </div>
@@ -423,11 +423,10 @@ body.av-open{overflow:hidden}
       <label>Senha<input class="mfield" id="gPass" type="password" required autocomplete="current-password"></label>
       <label id="gPass2Row">Repita a senha<input class="mfield" id="gPass2" type="password" autocomplete="new-password"></label>
       <label class="chk" id="gKeepRow"><input type="checkbox" id="gKeep"> <span id="gKeepTxt">Manter conectado neste computador (7 dias)</span></label>
-      <label class="chk" id="gBioRow" hidden><input type="checkbox" id="gBio" checked> Usar biometria (digital ou rosto) para entrar neste aparelho</label>
       <button class="btn prime" type="submit" id="gGo">Entrar</button>
       <p class="gerr" id="gErr" role="alert"></p>
       <button class="mini" type="button" id="gForgot" style="justify-self:start">Esqueci minha senha</button>
-      <button class="mini" type="button" id="gBioOff" hidden style="justify-self:start">Desativar biometria neste aparelho</button>
+      <button class="mini" type="button" id="gBioOff" hidden style="justify-self:start">Desativar reconhecimento facial neste aparelho</button>
     </form>
     <p class="hint" style="margin:14px 0 0" id="gHint" hidden>Seu acesso é criado pelo administrador ou por um master.</p>
   </div>
@@ -627,10 +626,10 @@ body.av-open{overflow:hidden}
     <div class="pb">
       <div class="acct" id="meInfo"></div>
       <div class="row" style="margin-top:10px"><label class="btn sm" style="cursor:pointer">Trocar foto de perfil<input type="file" id="mePhoto" accept="image/*" hidden></label><button class="btn sm" type="button" id="mePhotoDel">Remover foto</button></div>
-      <form id="bioForm" class="uform" hidden><h4 style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.7"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5a12 12 0 0 1-.9 4.6"/><path d="M5.3 15.5A11 11 0 0 0 5.5 11a6.5 6.5 0 0 1 11.2-4.5"/><path d="M18.5 11v1.5a15 15 0 0 1-.4 3.5"/><path d="M3.6 8.5A9.5 9.5 0 0 1 12 2.5"/></svg>Entrar com biometria</h4>
+      <form id="bioForm" class="uform" hidden><h4 style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1M15 10v1M12 10v3.5h-1"/><path d="M9.5 16.5a4 4 0 0 0 5 0"/></svg>Reconhecimento facial</h4>
         <p id="bioState" style="margin:0;font-size:14px;color:var(--mute)"></p>
-        <label id="bioPwRow">Sua senha (para ativar)<input class="mfield" type="password" name="pw" autocomplete="current-password"></label>
-        <button class="btn prime" type="submit" id="bioAct" style="justify-content:center">Ativar neste aparelho</button>
+        <label id="bioPwRow">Sua senha (para cadastrar)<input class="mfield" type="password" name="pw" autocomplete="current-password"></label>
+        <button class="btn prime" type="submit" id="bioAct" style="justify-content:center">Cadastrar meu rosto neste aparelho</button>
         <button class="btn" type="button" id="bioDel" style="justify-content:center">Desativar neste aparelho</button>
         <p id="bioMsg" class="gerr"></p>
       </form>
@@ -1439,50 +1438,96 @@ if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEven
 render();tick();
 };
 
-// ===== Biometria (somente celular e tablet) =====
-// A senha fica cifrada neste aparelho com uma chave que só a digital ou o rosto liberam (WebAuthn com extensão PRF).
-// Nada vai para o servidor; no computador a opção não aparece.
-const BIO_KEY='eguilherme88.areaDeTrabalho.biometria'; // fora do prefixo NS: a migração para o IndexedDB não mexe nela
+// ===== Reconhecimento facial pela câmera (computador, celular e tablet) =====
+// Tudo fica neste aparelho: a medida do rosto (128 números, biblioteca face-api.js) e a senha cifrada com uma
+// chave AES que não pode ser exportada (guardada no IndexedDB). A senha só é decifrada depois que o rosto confere.
+// Nada vai para o servidor. Segurança parecida com "manter conectado neste aparelho".
+try{localStorage.removeItem('eguilherme88.areaDeTrabalho.biometria')}catch(e){} // biometria antiga (digital), desativada
+const BIO_KEY='eguilherme88.areaDeTrabalho.rosto'; // fora do prefixo NS: a migração para o IndexedDB não mexe nela
 const isMobileDev=()=>/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const bioGet=()=>{try{return JSON.parse(localStorage.getItem(BIO_KEY)||'null')}catch(e){return null}};
 const bioSet=v=>{try{v?localStorage.setItem(BIO_KEY,JSON.stringify(v)):localStorage.removeItem(BIO_KEY)}catch(e){}};
-let bioOk=null;
-const bioAvail=async()=>{if(bioOk!==null)return bioOk;bioOk=false;
-  try{bioOk=isMobileDev()&&window.isSecureContext&&!!window.PublicKeyCredential&&!!(crypto&&crypto.subtle)&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}return bioOk};
+const bioAvail=async()=>!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&crypto&&crypto.subtle&&window.indexedDB);
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
-const noPrf=()=>Object.assign(new Error('noprf'),{code:'noprf'});
-const prfKey=async out=>{const base=await crypto.subtle.importKey('raw',out,'HKDF',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('area-de-trabalho-bio')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
-const bioAssert=async(rawId,salt)=>{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:rawId,transports:['internal','hybrid']}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
-  const r=a.getClientExtensionResults().prf;if(!r||!r.results||!r.results.first)throw noPrf();return r.results.first};
-const bioEnroll=async(email,pw,name)=>{const salt=rnd(32);
-  const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{id:location.hostname,name:'Área de Trabalho'},user:{id:rnd(16),name:email,displayName:name||email},
-    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
-  const ext=c.getClientExtensionResults().prf;if(ext&&ext.enabled===false)throw noPrf();
-  const out=(ext&&ext.results&&ext.results.first)||await bioAssert(c.rawId,salt);
-  const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await prfKey(out),new TextEncoder().encode(JSON.stringify({e:email,p:pw})));
-  bioSet({id:b64(c.rawId),salt:b64(salt),iv:b64(iv),ct:b64(ct),email,name:name||''})};
+const ROSTO_LIMIAR=0.45,ROSTO_FALHAS=5,ROSTO_BLOQ=15*60*1000;
+// chave AES não exportável no IndexedDB
+const idbChave=(modo,valor)=>new Promise((ok,falha)=>{const rq=indexedDB.open('areaDeTrabalhoRosto',1);
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('k');rq.onerror=()=>falha(rq.error);
+  rq.onsuccess=()=>{const tx=rq.result.transaction('k',modo==='ler'?'readonly':'readwrite'),st=tx.objectStore('k');
+    const op=modo==='ler'?st.get('aes'):modo==='apagar'?st.delete('aes'):st.put(valor,'aes');op.onsuccess=()=>ok(op.result);op.onerror=()=>falha(op.error)}});
+const ROSTO_LIB='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js',ROSTO_MOD='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+let rostoPronto=null;
+const carregarFaceApi=()=>{if(rostoPronto)return rostoPronto;
+  rostoPronto=(async()=>{if(typeof faceapi==='undefined')await new Promise((ok,falha)=>{const sc=document.createElement('script');sc.src=ROSTO_LIB;sc.onload=ok;sc.onerror=()=>falha(new Error('Não foi possível baixar o reconhecimento facial. Verifique a internet.'));document.head.appendChild(sc)});
+    await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(ROSTO_MOD),faceapi.nets.faceLandmark68Net.loadFromUri(ROSTO_MOD),faceapi.nets.faceRecognitionNet.loadFromUri(ROSTO_MOD)])})();
+  rostoPronto.catch(()=>{rostoPronto=null});return rostoPronto};
+const distR=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0));
+const mediaR=l=>l[0].map((_,i)=>l.reduce((s,d)=>s+d[i],0)/l.length);
+// Abre a câmera, lê o rosto de frente 5 vezes e devolve a média (descarta leituras que destoam).
+const capturarRosto=titulo=>new Promise((resolver,rejeitar)=>{
+  const w=document.getElementById('rostoWin'),v=document.getElementById('rostoVid'),st=document.getElementById('rostoSt'),guia=document.getElementById('rostoGuia'),bar=document.getElementById('rostoBar');
+  let stream=null,ativo=true,timer=null;
+  const msg=t=>{st.textContent=t};
+  const fechar=()=>{ativo=false;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop());v.srcObject=null;w.hidden=true};
+  const desistir=e=>{fechar();rejeitar(e)};
+  document.getElementById('rostoTit').textContent=titulo;guia.style.borderColor='#f2b544';guia.style.borderStyle='dashed';bar.style.width='0';msg('Carregando o reconhecimento facial...');w.hidden=false;
+  document.getElementById('rostoX').onclick=()=>desistir(Object.assign(new Error('cancelado'),{name:'AbortError'}));
+  (async()=>{try{
+    await carregarFaceApi();if(!ativo)return;
+    msg('Permita o uso da câmera...');
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
+    catch(e){throw new Error(e&&e.name==='NotAllowedError'?'O uso da câmera foi bloqueado. Libere a câmera para este site no cadeado ao lado do endereço.':e&&e.name==='NotFoundError'?'Nenhuma câmera encontrada neste aparelho.':'Não foi possível abrir a câmera.')}
+    if(!ativo){stream.getTracks().forEach(t=>t.stop());return}
+    v.srcObject=stream;await v.play();
+    const opc=new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.6}),amostras=[],inicio=Date.now(),PRECISA=5;
+    const ciclo=async()=>{if(!ativo)return;
+      if(Date.now()-inicio>30000)return desistir(new Error('Não foi possível ver o rosto com clareza. Tente de novo com boa iluminação, olhando de frente para a câmera.'));
+      let det=null;try{det=await faceapi.detectSingleFace(v,opc).withFaceLandmarks().withFaceDescriptor()}catch(e){}
+      if(!ativo)return;
+      const nada=t=>{guia.style.borderColor='#f2b544';guia.style.borderStyle='dashed';msg(t);timer=setTimeout(ciclo,100)};
+      if(!det)return nada('Posicione o rosto dentro do círculo.');
+      const p=det.landmarks.positions,lx=p[0].x,rx=p[16].x,giro=(p[30].x-lx)/((rx-lx)||1);
+      if(det.detection.box.width/v.videoWidth<0.2)return nada('Chegue um pouco mais perto da câmera.');
+      if(giro<0.38||giro>0.62)return nada('Olhe de frente para a câmera.');
+      guia.style.borderColor='#1f9d6b';guia.style.borderStyle='solid';amostras.push(Array.from(det.descriptor));
+      bar.style.width=Math.min(100,amostras.length*100/PRECISA)+'%';msg('Fique parado olhando para a câmera...');
+      if(amostras.length>=PRECISA){const m0=mediaR(amostras),boas=amostras.filter(d=>distR(d,m0)<0.5);
+        if(boas.length>=3){fechar();return resolver(mediaR(boas))}amostras.length=0;bar.style.width='0'}
+      timer=setTimeout(ciclo,100)};
+    msg('Olhe de frente para a câmera.');ciclo();
+  }catch(e){desistir(e)}})()});
+const bioEnroll=async(email,pw,name)=>{const desc=await capturarRosto('Cadastrar meu rosto');
+  const chave=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idbChave('gravar',chave);
+  const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},chave,new TextEncoder().encode(JSON.stringify({e:email,p:pw})));
+  bioSet({desc:desc.map(x=>+x.toFixed(6)),iv:b64(iv),ct:b64(ct),email,name:name||'',falhas:0,bloq:0})};
 const bioUnlock=async()=>{const b=bioGet();if(!b)throw new Error('none');
-  const key=await prfKey(await bioAssert(ub(b.id),ub(b.salt)));
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(b.iv)},key,ub(b.ct))))};
-const bioErr=e=>e&&e.code==='noprf'?'Este aparelho ou navegador não oferece biometria segura para sites. Atualize o sistema e use o Chrome (Android) ou o Safari (iPhone/iPad).':
-  e&&(e.name==='NotAllowedError'||e.name==='AbortError')?'Biometria cancelada ou não reconhecida. Tente de novo.':e&&e.name==='OperationError'?'A biometria deste aparelho mudou. Entre com e-mail e senha e ative de novo.':'Não foi possível usar a biometria agora.';
-// Minha conta: ativar/desativar
+  if(b.bloq&&Date.now()<b.bloq)throw Object.assign(new Error('bloq'),{code:'bloq',min:Math.ceil((b.bloq-Date.now())/60000)});
+  const desc=await capturarRosto('Entrar com reconhecimento facial');
+  if(distR(desc,b.desc)>ROSTO_LIMIAR){const f=(b.falhas||0)+1,bl=f>=ROSTO_FALHAS;b.falhas=bl?0:f;b.bloq=bl?Date.now()+ROSTO_BLOQ:0;bioSet(b);
+    throw Object.assign(new Error('nao'),{code:bl?'bloq':'nao',n:f,min:15})}
+  b.falhas=0;b.bloq=0;bioSet(b);
+  const chave=await idbChave('ler');if(!chave)throw Object.assign(new Error('semchave'),{name:'OperationError'});
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(b.iv)},chave,ub(b.ct))))};
+const bioClear=()=>{bioSet(null);idbChave('apagar').catch(()=>{})};
+const bioErr=e=>e&&e.name==='AbortError'?'':e&&e.code==='bloq'?`Muitas tentativas sem reconhecer o rosto. Tente de novo em ${e.min} min ou entre com e-mail e senha.`:
+  e&&e.code==='nao'?`Rosto não reconhecido (tentativa ${e.n} de ${ROSTO_FALHAS}). Melhore a iluminação e olhe de frente para a câmera.`:
+  e&&e.name==='OperationError'?'O cadastro do rosto neste aparelho se perdeu. Entre com e-mail e senha e cadastre de novo.':(e&&e.message)||'Não foi possível usar o reconhecimento facial agora.';
+// Minha conta: cadastrar/desativar
 const bioForm=document.getElementById('bioForm'),bioMsg=document.getElementById('bioMsg');
 const bioPanel=async()=>{const ok=await bioAvail();bioForm.hidden=!ok;if(!ok)return;
   const b=bioGet(),on=!!(b&&me&&b.email===(me.email||'').toLowerCase());
-  document.getElementById('bioState').textContent=on?'Ativada neste aparelho. Na tela de acesso, toque em “Entrar com biometria”.':'Entre sem digitar a senha, usando a digital ou o reconhecimento de rosto deste aparelho.';
+  document.getElementById('bioState').textContent=on?'Cadastrado neste aparelho. Na tela de acesso, toque em “Entrar com reconhecimento facial”.':'Entre sem digitar a senha, olhando de frente para a câmera deste aparelho. Vale só neste aparelho; em outro, cadastre de novo. Use apenas em aparelho de uso pessoal.';
   document.getElementById('bioPwRow').hidden=on;document.getElementById('bioAct').hidden=on;document.getElementById('bioDel').hidden=!on};
 document.getElementById('meBtn').addEventListener('click',()=>{bioMsg.textContent='';bioForm.reset();bioPanel()});
 bioForm.addEventListener('submit',async e=>{e.preventDefault();const pw=bioForm.elements.pw.value,cu=auth&&auth.currentUser;bioMsg.className='gerr';bioMsg.textContent='';
-  if(!pw){bioMsg.textContent='Digite sua senha para ativar.';return}if(!cu)return;
+  if(!pw){bioMsg.textContent='Digite sua senha para cadastrar.';return}if(!cu)return;
   const bt=document.getElementById('bioAct');bt.disabled=true;
-  try{await bioEnroll(cu.email.toLowerCase(),pw,me&&me.name);
-    try{await A.reauthenticateWithCredential(cu,A.EmailAuthProvider.credential(cu.email,pw))}catch(er){bioSet(null);bioMsg.textContent=/wrong-password|invalid-credential/.test(er.code||'')?'Senha incorreta.':authMsg(er);return}
-    bioForm.reset();await bioPanel();bioMsg.className='gok';bioMsg.textContent='Biometria ativada neste aparelho.'}
+  try{try{await A.reauthenticateWithCredential(cu,A.EmailAuthProvider.credential(cu.email,pw))}catch(er){bioMsg.textContent=/wrong-password|invalid-credential/.test(er.code||'')?'Senha incorreta.':authMsg(er);return}
+    await bioEnroll(cu.email.toLowerCase(),pw,me&&me.name);
+    bioForm.reset();await bioPanel();bioMsg.className='gok';bioMsg.textContent='Rosto cadastrado neste aparelho.'}
   catch(er){console.warn(er);bioMsg.textContent=bioErr(er)}finally{bt.disabled=false}});
-document.getElementById('bioDel').addEventListener('click',async()=>{bioSet(null);await bioPanel();bioMsg.className='gok';bioMsg.textContent='Biometria desativada neste aparelho.'});
+document.getElementById('bioDel').addEventListener('click',async()=>{bioClear();await bioPanel();bioMsg.className='gok';bioMsg.textContent='Reconhecimento facial desativado neste aparelho.'});
 
 // ===== Tela de acesso (login com Firebase) =====
 const gate=document.getElementById('gate'),gEl=id=>document.getElementById(id);
@@ -1498,15 +1543,17 @@ const gateMode=m=>{gMode=m;const setup=m==='setup';gateLogo();
   gEl('gForm').hidden=false;gate.hidden=false;gEl(setup?'gName':'gUser').focus();bioGate()};
 const bioGate=async()=>{const ok=gMode==='login'&&await bioAvail(),b=bioGet(),has=!!(ok&&b);
   if(isMobileDev())gEl('gKeepTxt').textContent='Manter conectado neste aparelho (7 dias)';
-  gEl('gBioBox').hidden=!has;gEl('gBioOff').hidden=!has;gEl('gBioRow').hidden=!ok||has;
-  if(has){gEl('gBioWho').textContent=b.name?`${b.name} · ${b.email}`:b.email;if(!gEl('gUser').value)gEl('gUser').value=b.email;gEl('gBioGo').focus()}};
+  gEl('gBioBox').hidden=!ok;gEl('gBioOff').hidden=!has;
+  gEl('gBioWho').textContent=has?(b.name?`${b.name} · ${b.email}`:b.email):'';
+  if(has){if(!gEl('gUser').value)gEl('gUser').value=b.email;gEl('gBioGo').focus()}};
 gEl('gBioGo').addEventListener('click',async()=>{gateMsg('');const bt=gEl('gBioGo');if(!auth){gateMsg('Não foi possível carregar o login. Verifique a internet e recarregue a página.');return}
+  if(!bioGet()){gateMsg('O reconhecimento facial ainda não foi cadastrado neste aparelho. Entre com e-mail e senha, abra “Minha conta” (seu nome no topo) e toque em “Cadastrar meu rosto neste aparelho”.');return}
   bt.disabled=true;let c;
-  try{c=await bioUnlock()}catch(er){console.warn(er);gateMsg(bioErr(er));if(er&&er.name==='OperationError'){bioSet(null);bioGate()}bt.disabled=false;return}
+  try{c=await bioUnlock()}catch(er){console.warn(er);gateMsg(bioErr(er));if(er&&er.name==='OperationError'){bioClear();bioGate()}bt.disabled=false;return}
   try{await A.setPersistence(auth,gEl('gKeep').checked?A.browserLocalPersistence:A.browserSessionPersistence);await A.signInWithEmailAndPassword(auth,c.e,c.p)}
-  catch(er){console.warn(er);if(/wrong-password|invalid-credential|user-not-found/.test(er.code||'')){bioSet(null);bioGate();gateMsg('Sua senha mudou. Entre com e-mail e senha para ativar a biometria de novo.')}else gateMsg(authMsg(er))}
+  catch(er){console.warn(er);if(/wrong-password|invalid-credential|user-not-found/.test(er.code||'')){bioClear();bioGate();gateMsg('Sua senha mudou. Entre com e-mail e senha e cadastre o rosto de novo.')}else gateMsg(authMsg(er))}
   finally{bt.disabled=false}});
-gEl('gBioOff').addEventListener('click',()=>{bioSet(null);bioGate();gateMsg('Biometria desativada neste aparelho.',true)});
+gEl('gBioOff').addEventListener('click',()=>{bioClear();bioGate();gateMsg('Reconhecimento facial desativado neste aparelho.',true)});
 const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
   'auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos ou use “Esqueci minha senha”.',
   'auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Esta conta foi bloqueada.','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.'};
@@ -1552,10 +1599,8 @@ gEl('gForm').addEventListener('submit',async e=>{e.preventDefault();gateMsg('');
       try{cred=await A.createUserWithEmailAndPassword(auth,OWNER,pw)}
       catch(er){if(er.code==='auth/email-already-in-use')cred=await A.signInWithEmailAndPassword(auth,OWNER,pw);else throw er}
       await firstSetup(cred.user,gEl('gName').value.trim()||'Administrador');await enterCloud(cred.user);settingUp=false;return}
-    let enrolled=false;
-    if(!gEl('gBioRow').hidden&&gEl('gBio').checked){try{await bioEnroll(email,pw);enrolled=true}catch(be){console.warn(be);if(be&&be.code==='noprf'){bioOk=false;gEl('gBioRow').hidden=true}}}
     await A.setPersistence(auth,gEl('gKeep').checked?A.browserLocalPersistence:A.browserSessionPersistence);
-    try{await A.signInWithEmailAndPassword(auth,email,pw)}catch(se){if(enrolled)bioSet(null);throw se}
+    await A.signInWithEmailAndPassword(auth,email,pw)
   }catch(er){console.warn(er);
     if(settingUp){settingUp=false;await A.signOut(auth).catch(()=>{})}
     gateMsg(er&&er.code==='permission-denied'?'A Área de Trabalho já foi configurada. Entre com seu e-mail e senha.':authMsg(er));gEl('gPass').value=''}
@@ -1577,5 +1622,16 @@ const start=async()=>{
 start();
 })();
 </script>
+<div id="rostoWin" hidden style="position:fixed;inset:0;z-index:100000;background:rgba(5,15,14,.8);display:grid;place-items:center;padding:16px">
+  <div style="background:var(--zone,#fff);color:var(--ink);border-radius:18px;width:100%;max-width:420px;padding:18px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b id="rostoTit" style="font-size:18px">Reconhecimento facial</b><button type="button" class="mini" id="rostoX" aria-label="Cancelar">✕</button></div>
+    <div style="position:relative;aspect-ratio:4/3;background:#0b1514;border-radius:12px;overflow:hidden;display:grid;place-items:center">
+      <video id="rostoVid" autoplay muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>
+      <div id="rostoGuia" style="position:relative;width:52%;height:72%;border-radius:50%;border:3px dashed #f2b544;box-shadow:0 0 0 9999px rgba(0,0,0,.35)"></div>
+    </div>
+    <p id="rostoSt" aria-live="polite" style="margin:0;text-align:center;font-weight:600;padding:10px;border-radius:10px;background:rgba(127,127,127,.12)">Iniciando câmera...</p>
+    <div style="height:6px;border-radius:6px;background:rgba(127,127,127,.2);overflow:hidden"><i id="rostoBar" style="display:block;height:100%;width:0;background:#1f9d6b;transition:width .2s"></i></div>
+  </div>
+</div>
 </body>
 </html>
