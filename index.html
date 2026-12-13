@@ -882,12 +882,21 @@ const cachedRepos=store.get('repos',null);
 if(cachedRepos)applyRepos(cachedRepos.list);
 const defaultLayout=()=>{const ids=new Set(AREAS.map(a=>a.id));return Object.fromEntries(AREAS.map(a=>[a.id,Object.values(byId).filter(x=>(ids.has(x.area)?x.area:'novos')===a.id).map(x=>x.id)]))};
 let layout=store.get('layout',null);
+// Não apaga da organização os apps que este aparelho ainda não conhece (lista de repositórios
+// antiga ou sem internet): eles só ficam escondidos na tela. Antes eram apagados e, na próxima
+// gravação, este aparelho mandava para o banco uma organização sem eles, e o app voltava para "Novos"
+// em todos os aparelhos. Apps que não existem mais saem só com a lista nova e completa do GitHub (pruneLayout).
 const fixLayout=()=>{
-  if(!layout||typeof layout!=='object')layout=defaultLayout();
-  const seen=new Set();
-  for(const a of AREAS){layout[a.id]=(layout[a.id]||[]).filter(id=>byId[id]&&!seen.has(id)&&seen.add(id))}
+  if(!layout||typeof layout!=='object'||Array.isArray(layout))layout=defaultLayout();
+  const seen=new Set(),orphans=[];
+  for(const k of Object.keys(layout))if(!AREAS.some(a=>a.id===k)){if(Array.isArray(layout[k]))orphans.push(...layout[k]);delete layout[k]}
+  for(const a of AREAS){layout[a.id]=(Array.isArray(layout[a.id])?layout[a.id]:[]).filter(id=>typeof id==='string'&&!seen.has(id)&&seen.add(id))}
+  for(const id of orphans)if(typeof id==='string'&&!seen.has(id)){seen.add(id);layout.novos.push(id)}
   for(const id in byId)if(!seen.has(id))(layout[byId[id].area]||layout.novos).push(id);
 };
+const pruneLayout=()=>{for(const a of AREAS)layout[a.id]=layout[a.id].filter(id=>byId[id])};
+// grava a organização só quando ela mudou de verdade em relação à que está salva (evita sobrescrever o banco à toa)
+const saveLayoutIfChanged=()=>{if(stable(layout)!==stable(store.get('layout',null)))store.set('layout',layout)};
 fixLayout();
 let purged=new Set(store.get('purged',[]));
 const savePurged=()=>store.set('purged',[...purged]);
@@ -1100,14 +1109,20 @@ const syncRepos=async(force)=>{
   const c=store.get('repos',null);
   if(!force&&c&&Date.now()-c.t<5*60*1000)return;
   try{
-    const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=created`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-    if(!r.ok)return;
-    const data=await r.json();if(!Array.isArray(data))return;
+    // lê todas as páginas (com mais de 100 repositórios a lista vinha cortada)
+    const data=[];
+    for(let p=1;p<=10;p++){
+      const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=created&page=${p}`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+      if(!r.ok)return;
+      const pg=await r.json();if(!Array.isArray(pg))return;
+      data.push(...pg);if(pg.length<100)break}
     const list=data.filter(x=>x&&x.has_pages&&!x.fork&&!x.archived&&!IGNORE.has(x.name)).map(x=>String(x.name));
     if(!list.length)return;
     const before=new Set(Object.keys(byId));
     store.set('repos',{t:Date.now(),list});
-    applyRepos(list);fixLayout();store.set('layout',layout);render();
+    // usa a organização mais recente do banco antes de completar com os apps novos
+    {const saved=store.get('layout',null);if(saved&&typeof saved==='object')layout=JSON.parse(JSON.stringify(saved))}
+    applyRepos(list);fixLayout();pruneLayout();saveLayoutIfChanged();render();
     const added=list.filter(n=>!before.has(n));
     if(added.length&&c)showToast(added.length===1?`Novo app: "${byId[added[0]].name}". Arraste para a área certa.`:`${added.length} apps novos na área "Novos".`,false);
   }catch(e){}
