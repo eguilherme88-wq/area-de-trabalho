@@ -298,6 +298,23 @@ select.mfield{appearance:auto}
 .uform .agrp .al label,.uform .ffeat label{display:flex;align-items:center;gap:8px;min-height:34px;font-size:14px;font-weight:500;cursor:pointer}
 .acc input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal);flex:none;cursor:pointer}
 .acc input:disabled{opacity:.45;cursor:not-allowed}
+.uform .agrp .al .arow{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;font-weight:500}
+.arow>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.tri{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.tri button{width:30px;height:28px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0}
+.tri button+button{border-left:1px solid var(--line)}
+.tri button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tri button.on[data-v="0"]{background:color-mix(in srgb,var(--mute) 22%,transparent);color:var(--ink,inherit)}
+.tri button.on[data-v="1"]{background:#f6c34433;color:#a06b00}
+.tri button.on[data-v="2"]{background:#2bb67333;color:#157a4a}
+.tri.dis{opacity:.45}.tri.dis button{cursor:not-allowed}
+.trileg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
+.trileg span{display:inline-flex;align-items:center;gap:4px}.trileg svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app.locked .ic{filter:grayscale(1);opacity:.5;box-shadow:none}
+.app.locked b{opacity:.6}
+.app .lk{position:absolute;top:6px;right:calc(50% - 36px);width:22px;height:22px;border-radius:50%;background:var(--bg,#fff);border:1px solid var(--line);display:grid;place-items:center;color:#a06b00}
+.app .lk svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.v-list .app .lk{position:static;margin-left:auto}
 .ffeat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px}
 .av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.big{width:56px;height:56px;font-size:18px}
@@ -843,6 +860,10 @@ const permsOf=u=>u.custom&&u.perms?u.perms:(matrix[u.level]||{});
 const pv=(p,k)=>p&&p[k]!==undefined?!!p[k]:(k.startsWith('area:')||k.startsWith('app:'));
 const canU=(u,k)=>!!u&&(u.level==='admin'||(u.custom&&k.startsWith('app:')&&permsOf(u)[k]===undefined?false:pv(permsOf(u),k)));
 const can=k=>canU(me,k);
+// Estado de cada app para uma pessoa: 0 = oculto, 1 = visível (bloqueado), 2 = liberado
+const TRI_SVG=['<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.2A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-2.8 3.6M6.6 6.6C4 8.3 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 4.4-1"/>','<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','<path d="M5 12.5l4.5 4.5L19 7.5"/>'];
+const TRI_TXT=['Oculto: não aparece','Visível: aparece bloqueado','Liberado: abre normalmente'];
+const appSt=(u,id,areaId)=>!u||!canU(u,'area:'+areaId)?0:canU(u,'app:'+id)?2:canU(u,'ver:'+id)?1:0;
 const isMgr=()=>!!me&&(me.level==='admin'||me.level==='master');
 const liveUsers=()=>users.filter(u=>!u.deleted);
 // preferências e arquivos de cada pessoa ficam no banco (userdata/<uid>)
@@ -936,9 +957,9 @@ const render=()=>{
   const term=q.value.trim().toLowerCase();
   zones.innerHTML=AREAS.filter(a=>can('area:'+a.id)).map(a=>{
     if(a.id==='novos'&&!layout.novos.some(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)))return '';
-    const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&can('app:'+id)).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
+    const ids=layout[a.id].filter(id=>byId[id]&&!hidden.has(id)&&!purged.has(id)&&(can('app:'+id)||can('ver:'+id))).filter(id=>!term||byId[id].name.toLowerCase().includes(term)||id.includes(term));
     if(!ids.length&&!term&&!can('organizar'))return '';
-    const icons=ids.map(id=>{const x=byId[id];return `<a class="app${moveId===id?' sel':''}" draggable="${can('organizar')}" data-id="${esc(id)}" href="https://${USER}.github.io/${esc(x.path||id)}/" target="_blank" rel="noopener" title="${esc(x.name)}">
+    const icons=ids.map(id=>{const x=byId[id],lk=!can('app:'+id);return `<a class="app${moveId===id?' sel':''}${lk?' locked':''}" draggable="${can('organizar')}" data-id="${esc(id)}" ${lk?'data-locked="1" href="#" aria-disabled="true"':`href="https://${USER}.github.io/${esc(x.path||id)}/" target="_blank" rel="noopener"`} title="${esc(x.name)}${lk?' (sem acesso)':''}">${lk?`<span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24">${TRI_SVG[1]}</svg></span>`:''}
       <span class="ic${iconOf(id)?' pic':''}"><svg viewBox="0 0 24 24">${P[x.icon]||P.box}</svg>${iconOf(id)?`<img src="${esc(iconOf(id))}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('pic');this.remove()">`:''}</span><b>${esc(x.name)}</b>
       <span class="rm" data-rm="${esc(id)}" title="Remover da área de trabalho" role="button" tabindex="0" aria-label="Remover ${esc(x.name)} da área de trabalho">−</span>
       <span class="gh" data-gh="${esc(x.repo||id)}" title="Ver código no GitHub" role="button" aria-label="Ver código de ${esc(x.name)} no GitHub">${ghIcon}</span></a>`}).join('');
@@ -965,6 +986,7 @@ zones.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){e
     return}
   const g=e.target.closest('[data-gh]');if(g){e.preventDefault();e.stopPropagation();const a=document.createElement('a');a.href=`https://github.com/${USER}/${g.dataset.gh}`;a.target='_blank';a.rel='noopener';a.click();return}
   const ap=e.target.closest('a.app');if(!ap)return;
+  if(ap.dataset.locked){e.preventDefault();showToast(`Você ainda não tem acesso a "${(byId[ap.dataset.id]||{}).name||'este app'}". Fale com o administrador para liberar.`,false);return}
   // Avisos marcados para aparecer ao abrir este app: mostra antes e só abre depois do "Entendi".
   if(typeof openNotesFor==='function'){const pend=openNotesFor(ap.dataset.id);if(pend.length){e.preventDefault();showOpenNotes(ap,pend);return}}
   if(isMobileDev()&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openAppView(ap.href,(byId[ap.dataset.id]||{}).name||ap.title)}});
@@ -1212,15 +1234,18 @@ const areaApps=a=>(layout[a.id]||[]).filter(id=>byId[id]&&!purged.has(id));
 const okApp=(a,id)=>me.level==='admin'||(can('area:'+a.id)&&can('app:'+id));
 const accBox=(u,level)=>{const base=u?permsOf(u):null;
   const areas=AREAS.map(a=>{const ids=areaApps(a);if(!ids.length)return '';
-    return `<div class="agrp" data-grp="${esc(a.id)}"><label class="ah"><input type="checkbox" data-area="${esc(a.id)}"><i style="background:${esc(a.c)}"></i>${esc(a.name)}<small></small></label><div class="al">${ids.map(id=>
-      `<label><input type="checkbox" data-pk="app:${esc(id)}" ${(u?canU(u,'app:'+id)&&canU(u,'area:'+a.id):false)?'checked':''} ${okApp(a,id)?'':'disabled'}> ${esc(byId[id].name)}</label>`).join('')}</div></div>`}).join('');
+    return `<div class="agrp" data-grp="${esc(a.id)}"><label class="ah"><input type="checkbox" data-area="${esc(a.id)}"><i style="background:${esc(a.c)}"></i>${esc(a.name)}<small></small></label><div class="al">${ids.map(id=>{const st=u?appSt(u,id,a.id):1,ok=okApp(a,id);
+      return `<div class="arow"><span>${esc(byId[id].name)}</span><span class="tri${ok?'':' dis'}" data-app="${esc(id)}" data-st="${st}" role="radiogroup" aria-label="${esc(byId[id].name)}">${TRI_SVG.map((g,v)=>`<button type="button" data-v="${v}" class="${v===st?'on':''}" role="radio" aria-checked="${v===st}" title="${TRI_TXT[v]}" aria-label="${TRI_TXT[v]}" ${ok?'':'disabled'}><svg viewBox="0 0 24 24">${g}</svg></button>`).join('')}</span></div>`}).join('')}</div></div>`}).join('');
   const feats=FEATS.map(([k,n,d])=>`<label title="${esc(d)}"><input type="checkbox" data-pk="${k}" ${pv(base||matrix[level]||{},k)?'checked':''} ${me.level==='admin'||can(k)?'':'disabled'}> ${esc(n)}</label>`).join('');
-  return `<fieldset class="acc" id="uAccBox" ${level==='admin'?'hidden':''}><legend>Apps liberados para esta pessoa</legend>
-  <div class="row"><button class="mini" type="button" data-allapps="1">marcar todos</button><button class="mini" type="button" data-allapps="0">desmarcar todos</button>${me.level==='master'?'<span class="hint" style="margin:0">Você só libera apps que também acessa.</span>':''}</div>
+  return `<fieldset class="acc" id="uAccBox" ${level==='admin'?'hidden':''}><legend>Apps desta pessoa</legend>
+  <div class="trileg">${TRI_SVG.map((g,v)=>`<span><svg viewBox="0 0 24 24">${g}</svg>${TRI_TXT[v]}</span>`).join('')}</div>
+  <div class="row"><button class="mini" type="button" data-allapps="2">liberar todos</button><button class="mini" type="button" data-allapps="1">todos visíveis (bloqueados)</button><button class="mini" type="button" data-allapps="0">ocultar todos</button>${me.level==='master'?'<span class="hint" style="margin:0">Você só libera apps que também acessa.</span>':''}</div>
   <div class="agrid">${areas||'<p class="hint" style="margin:0">Nenhum app na área de trabalho ainda.</p>'}</div>
   <h5 style="margin:6px 0 0;font-size:13px;color:var(--mute)">Funções</h5><div class="ffeat">${feats}</div></fieldset>`};
-const syncGrp=g=>{const all=[...g.querySelectorAll('[data-pk]')],on=all.filter(x=>x.checked).length,h=g.querySelector('[data-area]');
-  h.checked=on===all.length&&on>0;h.indeterminate=on>0&&on<all.length;h.disabled=all.every(x=>x.disabled);g.querySelector('.ah small').textContent=`${on}/${all.length}`};
+const setTri=(t,v)=>{if(t.classList.contains('dis'))return;t.dataset.st=v;t.querySelectorAll('button').forEach(b=>{const on=+b.dataset.v===+v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})};
+const syncGrp=g=>{const all=[...g.querySelectorAll('.tri')],on=all.filter(x=>x.dataset.st==='2').length,vis=all.filter(x=>x.dataset.st==='1').length,h=g.querySelector('[data-area]');
+  h.checked=on===all.length&&on>0;h.indeterminate=(on>0||vis>0)&&on<all.length;h.disabled=all.every(x=>x.classList.contains('dis'));
+  h.title='Marcar libera todos deste grupo; desmarcar deixa todos visíveis (bloqueados)';g.querySelector('.ah small').textContent=`${on}/${all.length}${vis?` · ${vis} visíve${vis>1?'is':'l'}`:''}`};
 const syncAll=()=>uList.querySelectorAll('[data-grp]').forEach(syncGrp);
 const userForm=u=>{const self=u&&u.id===me.id,lv=self?[u.level]:me.level==='admin'?['admin','master','user']:['user'],level=u?u.level:'user';
   return `<form class="uform" id="uForm" autocomplete="off"><h4>${u?'Editar '+esc(u.name):'Novo usuário'}</h4><div class="g2">
@@ -1238,7 +1263,7 @@ const renderUsers=()=>{
   uList.innerHTML=`<div class="row"><button class="btn prime" type="button" data-unew>+ Novo usuário</button><span class="hint" style="margin:0">${me.level==='master'?'Como Master, você cria e gerencia apenas contas de nível Usuário.':'O Administrador tem todos os acessos e define o de Masters e Usuários.'}</span></div>
   ${uEdit?userForm(ed):''}
   <ul class="ulist">${list.map(u=>{const off=u.active===false,m=mng(u),self=u.id===me.id;
-    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${avIn(u)}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.email||'')} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} app(s) marcados`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
+    return `<li data-uid="${esc(u.id)}" class="${off?'off':''}"><span class="av lv-${u.level}">${avIn(u)}</span><div class="ui"><b>${esc(u.name)}${self?' (você)':''}</b><small>${esc(u.email||'')} · ${LEVELS[u.level]}${u.level!=='admin'?(u.custom?` · ${Object.keys(u.perms||{}).filter(k=>k.startsWith('app:')&&u.perms[k]).length||'nenhum'} liberado(s)${(n=>n?` · ${n} visível(is)`:'')(Object.keys(u.perms||{}).filter(k=>k.startsWith('ver:')&&u.perms[k]).length)}`:' · acesso padrão do nível'):''}${off?' · desativado':''}</small></div>
     ${m?`<button class="btn sm" type="button" data-uedit>Editar</button>${self?'':`<button class="btn sm" type="button" data-utog>${off?'Ativar':'Desativar'}</button>${uDel===u.id?'<button class="btn sm" type="button" data-udel style="color:#d1495b">Confirmar exclusão</button>':`<button class="del" type="button" data-udel title="Excluir" aria-label="Excluir ${esc(u.name)}">✕</button>`}`}`:''}</li>`}).join('')}</ul>`;
 };
 const focusForm=()=>{syncAll();const f=uList.querySelector('[name=nm]');if(f){f.focus();f.scrollIntoView({block:'nearest'})}};
@@ -1255,10 +1280,11 @@ uList.addEventListener('click',e=>{
 uList.addEventListener('change',e=>{const t=e.target;
   if(t.id==='uPhotoFile'){const f=t.files&&t.files[0];t.value='';photoOf(f).then(d=>{uPhoto=d;document.getElementById('uPhotoPrev').innerHTML=avIn({photo:d})}).catch(()=>showToast('Não foi possível ler essa imagem.',false));return}
   if(t.name==='lv'){const adm=t.value==='admin';show('uAccBox',!adm);show('uAdminNote',adm);return}
-  if(t.dataset.area){const g=t.closest('[data-grp]');g.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)x.checked=t.checked});syncGrp(g);return}
+  if(t.dataset.area){const g=t.closest('[data-grp]');g.querySelectorAll('.tri').forEach(x=>setTri(x,t.checked?2:1));syncGrp(g);return}
   const g=t.closest('[data-grp]');if(g)syncGrp(g)});
 uList.addEventListener('click',e=>{if(e.target.id==='uPhotoDel'){uPhoto=null;const f=uList.querySelector('[name=nm]');document.getElementById('uPhotoPrev').innerHTML=esc(initials(f&&f.value||'?'));return}
-  const b=e.target.closest('[data-allapps]');if(!b)return;uList.querySelectorAll('.agrp [data-pk]').forEach(x=>{if(!x.disabled)x.checked=b.dataset.allapps==='1'});syncAll()});
+  const tb=e.target.closest('.tri button');if(tb){const t=tb.closest('.tri');setTri(t,tb.dataset.v);syncGrp(t.closest('[data-grp]'));return}
+  const b=e.target.closest('[data-allapps]');if(!b)return;uList.querySelectorAll('.agrp .tri').forEach(x=>setTri(x,b.dataset.allapps));syncAll()});
 uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.elements,err=document.getElementById('uErr'),bad=t=>{err.textContent=t};
   const ed=uEdit&&uEdit!=='new'?users.find(u=>u.id===uEdit):null,self=ed&&ed.id===me.id;
   const name=E.nm.value.trim(),email=E.lg.value.trim().toLowerCase(),pw=E.pw?E.pw.value:'',level=self?ed.level:E.lv.value;
@@ -1269,7 +1295,7 @@ uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.el
   if(!ed&&pw.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
   if(ed&&ed.level==='admin'&&level!=='admin'&&activeAdmins().filter(x=>x!==ed).length<1)return bad('Precisa haver pelo menos um administrador ativo.');
   const box=document.getElementById('uAccBox');
-  if(level!=='admin'&&box&&![...box.querySelectorAll('.agrp [data-pk]')].some(x=>x.checked))return bad('Marque pelo menos um app para esta pessoa.');
+  if(level!=='admin'&&box&&![...box.querySelectorAll('.agrp .tri')].some(x=>x.dataset.st!=='0'))return bad('Deixe pelo menos um app liberado ou visível para esta pessoa.');
   let u=ed,revived=false;const sub=e.target.querySelector('[type=submit]');
   if(!ed){const old=users.find(x=>x.deleted&&x.email===email);
     if(old){u=old;delete u.deleted;u.active=true;revived=true}
@@ -1280,7 +1306,8 @@ uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.el
   let perms=null;
   if(level!=='admin'&&box){perms={...(ed?permsOf(ed):{})};
     box.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)perms[x.dataset.pk]=x.checked});
-    box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('[data-pk]')].some(x=>x.checked)})}
+    box.querySelectorAll('.agrp .tri').forEach(x=>{if(x.classList.contains('dis'))return;const id=x.dataset.app;perms['app:'+id]=x.dataset.st==='2';perms['ver:'+id]=x.dataset.st==='1'});
+    box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('.tri')].some(x=>x.dataset.st!=='0')})}
   if(perms){u.custom=true;u.perms=perms}else if(level==='admin'){u.custom=false;u.perms={}}
   u.name=name;u.level=level;if(uPhoto)u.photo=uPhoto;else if(uPhoto===null)delete u.photo;uPhoto=undefined;if(!ed&&!revived)users.push(u);
   saveUsers();uEdit=null;renderUsers();if(u===me)meChip();
