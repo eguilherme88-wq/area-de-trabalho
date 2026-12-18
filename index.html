@@ -1231,6 +1231,9 @@ const allPerms=()=>[...FEATS.map(([k,n,d])=>({k,n,d,g:'Funções'})),...AREAS.ma
 const permGrid=(p,ok)=>{let g='',out='';for(const x of allPerms()){if(x.g!==g){g=x.g;out+=`<h5>${esc(g)}</h5>`}
   out+=`<label title="${esc(x.d)}"><input type="checkbox" data-pk="${esc(x.k)}" ${pv(p,x.k)?'checked':''} ${ok(x.k)?'':'disabled'}> ${esc(x.n)}</label>`}return out};
 const areaApps=a=>(layout[a.id]||[]).filter(id=>byId[id]&&!purged.has(id));
+// Master só libera para usuários a área em que ele mesmo tem pelo menos um app liberado.
+const areaOfKey=k=>k.startsWith('area:')?AREAS.find(a=>'area:'+a.id===k):null;
+const okPerm=k=>{if(me.level==='admin')return true;if(!can(k))return false;const a=areaOfKey(k);return !a||areaApps(a).some(id=>can('app:'+id))};
 const okApp=(a,id)=>me.level==='admin'||(can('area:'+a.id)&&can('app:'+id));
 const accBox=(u,level)=>{const base=u?permsOf(u):null;
   const areas=AREAS.map(a=>{const ids=areaApps(a);if(!ids.length)return '';
@@ -1316,12 +1319,13 @@ uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.el
 const renderMatrix=()=>{const A=me.level==='admin';let g='',rows='';
   for(const x of allPerms()){if(x.g!==g){g=x.g;rows+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
     const cell=(lv,ok)=>`<td><input type="checkbox" data-mx="${lv}" data-pk="${esc(x.k)}" ${pv(matrix[lv],x.k)?'checked':''} ${ok?'':'disabled'} aria-label="${esc(x.n)}: ${LEVELS[lv]}"></td>`;
-    rows+=`<tr><td>${esc(x.n)}${x.d?`<small>${esc(x.d)}</small>`:''}</td><td><input type="checkbox" checked disabled aria-label="${esc(x.n)}: Administrador"></td>${cell('master',A)}${cell('user',A||can(x.k))}</tr>`}
+    const okU=okPerm(x.k),why=!A&&!okU&&areaOfKey(x.k)?'Você não tem apps liberados nesta área':'';
+    rows+=`<tr><td>${esc(x.n)}${x.d||why?`<small>${esc(why||x.d)}</small>`:''}</td><td><input type="checkbox" checked disabled aria-label="${esc(x.n)}: Administrador"></td>${cell('master',A)}${cell('user',okU)}</tr>`}
   rows+=`<tr class="grp"><td colspan="4">Fixos por nível</td></tr><tr><td>Publicar avisos</td><td class="fx">Sim</td><td class="fx">Sim</td><td class="fx">Não</td></tr><tr><td>Gerenciar usuários e acessos</td><td class="fx">Todos</td><td class="fx">Só Usuários</td><td class="fx">Não</td></tr>`;
   uMatrix.innerHTML=`<p class="hint" style="margin:0 0 10px">${A?'Defina o que Masters e Usuários podem ver e usar. O Administrador sempre tem todos os acessos.':'Como Master, você define apenas o acesso de Usuários, e só pode liberar o que você mesmo tem.'} Quem tiver “acesso personalizado” na aba Usuários não segue esta matriz.</p>
   <div class="scroll"><table class="mx"><thead><tr><th>Acesso</th><th>Administrador</th><th>Master</th><th>Usuário</th></tr></thead><tbody>${rows}</tbody></table></div>${A?'<button class="btn" type="button" id="mxReset" style="margin-top:12px">Restaurar padrão</button>':''}`};
 uMatrix.addEventListener('change',e=>{const lv=e.target.dataset.mx,k=e.target.dataset.pk;if(!lv||!k)return;
-  if(lv==='master'&&me.level!=='admin'||lv==='user'&&me.level!=='admin'&&!can(k)){renderMatrix();return}
+  if(lv==='master'&&me.level!=='admin'||lv==='user'&&!okPerm(k)){renderMatrix();return}
   matrix[lv]={...matrix[lv],[k]:e.target.checked};saveMatrix()});
 uMatrix.addEventListener('click',e=>{if(e.target.id==='mxReset'&&me.level==='admin'){matrix=clone(DEF_MATRIX);saveMatrix();renderMatrix();showToast('Matriz de acesso restaurada.',false)}});
 const uTabs=document.getElementById('uTabs');
