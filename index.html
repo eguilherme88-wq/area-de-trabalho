@@ -1236,7 +1236,7 @@ const areaOfKey=k=>k.startsWith('area:')?AREAS.find(a=>'area:'+a.id===k):null;
 const okPerm=k=>{if(me.level==='admin')return true;if(!can(k))return false;const a=areaOfKey(k);return !a||areaApps(a).some(id=>can('app:'+id))};
 const okApp=(a,id)=>me.level==='admin'||(can('area:'+a.id)&&can('app:'+id));
 const accBox=(u,level)=>{const base=u?permsOf(u):null;
-  const areas=AREAS.map(a=>{const ids=areaApps(a);if(!ids.length)return '';
+  const areas=AREAS.map(a=>{const ids=areaApps(a).filter(id=>okApp(a,id));if(!ids.length)return '';
     return `<div class="agrp" data-grp="${esc(a.id)}"><label class="ah"><input type="checkbox" data-area="${esc(a.id)}"><i style="background:${esc(a.c)}"></i>${esc(a.name)}<small></small></label><div class="al">${ids.map(id=>{const st=u?appSt(u,id,a.id):1,ok=okApp(a,id);
       return `<div class="arow"><span>${esc(byId[id].name)}</span><span class="tri${ok?'':' dis'}" data-app="${esc(id)}" data-st="${st}" role="radiogroup" aria-label="${esc(byId[id].name)}">${TRI_SVG.map((g,v)=>`<button type="button" data-v="${v}" class="${v===st?'on':''}" role="radio" aria-checked="${v===st}" title="${TRI_TXT[v]}" aria-label="${TRI_TXT[v]}" ${ok?'':'disabled'}><svg viewBox="0 0 24 24">${g}</svg></button>`).join('')}</span></div>`}).join('')}</div></div>`}).join('');
   const feats=FEATS.map(([k,n,d])=>`<label title="${esc(d)}"><input type="checkbox" data-pk="${k}" ${pv(base||matrix[level]||{},k)?'checked':''} ${me.level==='admin'||can(k)?'':'disabled'}> ${esc(n)}</label>`).join('');
@@ -1310,7 +1310,8 @@ uList.addEventListener('submit',async e=>{e.preventDefault();const E=e.target.el
   if(level!=='admin'&&box){perms={...(ed?permsOf(ed):{})};
     box.querySelectorAll('[data-pk]').forEach(x=>{if(!x.disabled)perms[x.dataset.pk]=x.checked});
     box.querySelectorAll('.agrp .tri').forEach(x=>{if(x.classList.contains('dis'))return;const id=x.dataset.app;perms['app:'+id]=x.dataset.st==='2';perms['ver:'+id]=x.dataset.st==='1'});
-    box.querySelectorAll('[data-grp]').forEach(g=>{perms['area:'+g.dataset.grp]=[...g.querySelectorAll('.tri')].some(x=>x.dataset.st!=='0')})}
+    box.querySelectorAll('[data-grp]').forEach(g=>{const a=AREAS.find(x=>x.id===g.dataset.grp),shown=new Set([...g.querySelectorAll('.tri')].map(x=>x.dataset.app));
+      perms['area:'+g.dataset.grp]=[...g.querySelectorAll('.tri')].some(x=>x.dataset.st!=='0')||(a?areaApps(a).filter(id=>!shown.has(id)).some(id=>perms['app:'+id]||perms['ver:'+id]):false)})}
   if(perms){u.custom=true;u.perms=perms}else if(level==='admin'){u.custom=false;u.perms={}}
   u.name=name;u.level=level;if(uPhoto)u.photo=uPhoto;else if(uPhoto===null)delete u.photo;uPhoto=undefined;if(!ed&&!revived)users.push(u);
   saveUsers();uEdit=null;renderUsers();if(u===me)meChip();
