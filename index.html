@@ -622,6 +622,12 @@ body.av-open{overflow:hidden}
           <div class="row"><button class="btn prime" type="submit">Salvar</button><button class="btn" type="button" id="oCancel">Cancelar</button></div>
         </form>
       </section>
+      <section id="cfgCompras">
+        <h4>Avisos do Compras</h4>
+        <p class="hint" style="margin:0 0 10px">As requisições <b>emergenciais</b> aguardando aprovação aparecem no painel de Avisos, só para os <b>gestores</b> do Compras (reconhecidos pelo e-mail, que precisa ser o mesmo nos dois sistemas). Somem sozinhas quando a requisição é aprovada ou reprovada. Gere a chave no Compras em <b>Leilão Reverso › Configurações › Avisos na Área de Trabalho</b>; uma chave por empresa.</p>
+        <ul class="nlist" id="cmpList"></ul>
+        <form id="cmpAdd" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="mfield" id="cmpKey" type="text" autocomplete="off" spellcheck="false" placeholder="Cole a chave do Compras" style="flex:1;min-width:200px;font-family:Consolas,monospace"><button class="btn prime" type="submit">Adicionar</button></form>
+      </section>
       <section id="cfgAreas">
         <h4>Áreas</h4>
         <ul class="arealist" id="areaList"></ul>
@@ -798,7 +804,7 @@ const cloudDiff=(col,arr)=>{if(!cloudOn)return;const seen=new Set();
   for(const o of arr){if(!o||!o.id)continue;seen.add(o.id);const v=stable(strip(o));if(lastCol[col].get(o.id)!==v){lastCol[col].set(o.id,v);F.setDoc(F.doc(db,col,o.id),strip(o)).catch(cloudErr)}}
   for(const id of [...lastCol[col].keys()])if(!seen.has(id)){lastCol[col].delete(id);F.deleteDoc(F.doc(db,col,id)).catch(cloudErr)}};
 // chave local -> [documento em config, campo, quem pode gravar]
-const CLOUD={areas:['main','areas',()=>can('areas')],matrix:['main','matrix',()=>me.level==='admin'],
+const CLOUD={areas:['main','areas',()=>can('areas')],compras:['main','compras',()=>me.level==='admin'],matrix:['main','matrix',()=>me.level==='admin'],
   logo:['public','logo',()=>me.level==='admin'],logoTeam:['public','logoTeam',()=>can('logo')],brand:['public','brand',()=>can('logo')],theme:['public','theme',()=>me.level==='admin'],
   layout:['layout','layout',()=>can('organizar')||can('areas')],hidden:['layout','hidden',()=>can('organizar')],purged:['layout','purged',()=>can('organizar')]};
 const localSet=store.set;
@@ -1355,8 +1361,9 @@ const nList=document.getElementById('nList'),nForm=document.getElementById('nFor
 let nEdit=null,nDel=null,nImg='';const seen=new Set(ustore.get('seen',[]));
 const todayL=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const isOld=n=>!!n.until&&n.until<todayL();
-const visN=()=>notices.filter(n=>n.kind!=='abrir'&&(n.aud!=='equipe'||isMgr())&&!isOld(n)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
-const canEditN=n=>me.level==='admin'||(me.level==='master'&&n.byId===me.id);
+let autoN=[];// avisos automáticos do Compras (não ficam no banco da Área de Trabalho)
+const visN=()=>[...autoN,...notices.filter(n=>n.kind!=='abrir'&&(n.aud!=='equipe'||isMgr())&&!isOld(n))].sort((a,b)=>(b.auto?2:b.pin?1:0)-(a.auto?2:a.pin?1:0)||b.t-a.t);
+const canEditN=n=>!n.auto&&(me.level==='admin'||(me.level==='master'&&n.byId===me.id));
 const safeUrl=u=>/^https?:\/\/\S+$/i.test(u||'')?u:'';
 const safeImg=u=>/^(https?:\/\/\S+|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/i.test(u||'')?u:'';
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Abrir link'}};
@@ -1375,7 +1382,7 @@ const renderNotes=()=>{const L=visN();
     ${canEditN(n)?`<div class="nact"><button class="mini" type="button" data-nedit>editar</button><button class="mini" type="button" data-npin>${n.pin?'desafixar':'fixar no topo'}</button><button class="mini danger" type="button" data-ndel>${nDel===n.id?'confirmar exclusão':'excluir'}</button></div>`:''}</li>`}).join('')
     :`<li class="hint" style="text-align:center;margin:24px 0">Nenhum aviso no momento.${isMgr()?'<br>Use “+ Novo” para publicar.':''}</li>`;
   nBadgeUp()};
-const markSeen=()=>{visN().forEach(n=>seen.add(n.id));ustore.set('seen',[...seen].filter(id=>notices.some(n=>n.id===id)));nBadgeUp()};
+const markSeen=()=>{visN().forEach(n=>seen.add(n.id));ustore.set('seen',[...seen].filter(id=>notices.some(n=>n.id===id)||id.startsWith('cmp-')).slice(-400));nBadgeUp()};
 const setNotes=open=>{sideOpen('notes',open);ustore.set('notesOpen',open);if(open){renderNotes();markSeen()}};
 document.getElementById('notesTab').addEventListener('click',()=>setNotes(!document.body.classList.contains('notes-open')));
 document.getElementById('notesClose').addEventListener('click',()=>setNotes(false));
@@ -1410,6 +1417,49 @@ nList.addEventListener('click',e=>{const li=e.target.closest('[data-nid]');if(!l
   if(e.target.closest('[data-ndel]')){if(nDel!==n.id){nDel=n.id;renderNotes();return}
     notices=notices.filter(x=>x!==n);nDel=null;store.set('notices',notices);renderNotes();showToast('Aviso excluído.',false)}});
 addEventListener('storechange',e=>{if(e.detail==='notices'){notices=store.get('notices',[]);if(!Array.isArray(notices))notices=[];renderNotes()}});
+// ===== Avisos do Compras: requisições emergenciais aguardando o gestor =====
+// Cada chave (projeto:chave) é gerada no Compras. O documento integracaoAvisos/{chave} tem a lista das pendentes e o hash
+// SHA-256 do e-mail dos gestores: o aviso só aparece para quem tem o e-mail igual ao de um gestor do Compras.
+const cmpKeys=()=>{const v=store.get('compras',[]);return Array.isArray(v)?v.filter(k=>typeof k==='string'&&/^[a-z0-9-]+:[A-Za-z0-9_-]{20,}$/.test(k)):[]};
+const cmpSt={};let meHash='',cmpPrim=false,cmpRodando=false;
+const haQ=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' dia(s)'};
+const brlV=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cmpLer=async k=>{const i=k.indexOf(':'),proj=k.slice(0,i),chave=k.slice(i+1);
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/integracaoAvisos/${encodeURIComponent(chave)}`,{cache:'no-store'});
+  if(r.status===404)return {proj,d:null};if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();return {proj,d:JSON.parse(((j.fields||{}).json||{}).stringValue||'{}')}};
+const cmpPoll=async()=>{if(!meHash||cmpRodando)return;cmpRodando=true;const novo=[];
+  try{await Promise.all(cmpKeys().map(async k=>{try{const {proj,d}=await cmpLer(k);
+      cmpSt[k]=d?{ok:true,emp:d.empresa||proj,n:(d.pendentes||[]).length,eu:Array.isArray(d.gestores)&&d.gestores.includes(meHash)}:{ok:false,msg:'chave sem dados (gere de novo no Compras)'};
+      if(!d||!cmpSt[k].eu)return;const app=safeUrl(d.app);
+      (d.pendentes||[]).forEach(p=>novo.push({id:'cmp-'+proj+'-'+p.id,auto:true,prio:'urgente',t:p.enviada||Date.now(),
+        title:`🚨 Emergencial ${p.numero} aguardando sua aprovação`,
+        body:[[p.solicitante,p.setor].filter(Boolean).join(' · '),p.obra?'Obra/local: '+p.obra:'',`${p.itens} ${p.itens===1?'item':'itens'}${p.est?' · estimado '+brlV(p.est):''} · aguardando há ${haQ(p.enviada)}`,p.just?'Justificativa: '+p.just:''].filter(Boolean).join('\n'),
+        link:app?app+'?modulo=req&req='+encodeURIComponent(p.id):'',linkTxt:'Abrir no Compras',by:'Compras'+(d.empresa?' · '+d.empresa:'')}))}
+    catch(e){console.warn('Avisos do Compras',e);cmpSt[k]={ok:false,msg:'não foi possível ler (verifique a chave e a internet)'};
+      autoN.filter(n=>n.id.startsWith('cmp-'+k.split(':')[0]+'-')).forEach(n=>novo.push(n))}}));
+    const antes=new Set(autoN.map(n=>n.id)),chegou=novo.filter(n=>!antes.has(n.id)&&!seen.has(n.id));
+    autoN=novo;renderNotes();if(document.body.classList.contains('notes-open'))markSeen();
+    if(cmpPrim&&chegou.length)showToast(chegou.length>1?`🚨 ${chegou.length} novas requisições emergenciais aguardando sua aprovação`:chegou[0].title,false);
+    cmpPrim=true;renderCmpCfg()}
+  finally{cmpRodando=false}};
+const cmpList=document.getElementById('cmpList');
+const renderCmpCfg=()=>{if(!cmpList)return;const ks=cmpKeys();
+  cmpList.innerHTML=ks.length?ks.map((k,i)=>{const st=cmpSt[k];
+    return `<li class="ncard"><div class="nh"><b>${esc(st&&st.ok?st.emp:k.split(':')[0])}</b></div><small class="nmeta">${!st?'lendo…':st.ok?`${st.n} emergencial(is) pendente(s) · ${st.eu?'você é gestor e recebe os avisos':'seu e-mail ('+esc(me.email||'')+') não é de um gestor neste Compras'}`:esc(st.msg)}</small><div class="nact"><button class="mini danger" type="button" data-cmpdel="${i}">remover</button></div></li>`}).join('')
+    :'<li class="hint">Nenhuma chave cadastrada.</li>'};
+cmpList&&cmpList.addEventListener('click',e=>{const b=e.target.closest('[data-cmpdel]');if(!b)return;const ks=cmpKeys(),k=ks[+b.dataset.cmpdel];if(!k)return;
+  store.set('compras',ks.filter(x=>x!==k));delete cmpSt[k];autoN=autoN.filter(n=>!n.id.startsWith('cmp-'+k.split(':')[0]+'-'));renderNotes();renderCmpCfg();showToast('Chave removida.',false)});
+document.getElementById('cmpAdd').addEventListener('submit',e=>{e.preventDefault();if(me.level!=='admin')return;const inp=document.getElementById('cmpKey'),k=inp.value.trim();
+  if(!/^[a-z0-9-]+:[A-Za-z0-9_-]{20,}$/.test(k)){showToast('Chave inválida: copie a chave inteira no Compras (Configurações › Avisos na Área de Trabalho).',false);return}
+  const ks=cmpKeys().filter(x=>x.split(':')[0]!==k.split(':')[0]);ks.push(k);store.set('compras',ks);inp.value='';renderCmpCfg();cmpPoll();showToast('Chave adicionada.',false)});
+// no celular, "Abrir no Compras" abre dentro da Área de Trabalho, como os outros apps
+nList.addEventListener('click',e=>{const a=e.target.closest('a.nlink'),li=e.target.closest('[data-nid]');if(!a||!li||!li.dataset.nid.startsWith('cmp-'))return;
+  if(isMobileDev()&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openAppView(a.href,'Compras')}});
+addEventListener('cloudcfg',()=>{renderCmpCfg();cmpPoll()});
+(async()=>{try{const em=String(me.email||'').trim().toLowerCase();if(!em||!(window.crypto&&crypto.subtle))return;
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(em));meHash=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  renderCmpCfg();cmpPoll();setInterval(cmpPoll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cmpPoll()})}catch(e){console.warn(e)}})();
 // ===== Avisos ao abrir apps (ficam em Configurações, separados do painel lateral) =====
 const oList=document.getElementById('oList'),oForm=document.getElementById('oForm'),oAppList=document.getElementById('oAppList');let oEdit=null,oDel=null;
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -1489,7 +1539,7 @@ if(innerWidth>=1100&&(unseenN()>0||ustore.get('notesOpen',false)))setNotes(true)
 show('editBtn',can('organizar'));show('reset',can('organizar'));show('openFiles',can('arquivos'));show('inflBtn',can('inflacao'));show('usd',can('dolar'));
 show('usersBtn',isMgr());
 show('cfgLogo',can('logo'));show('logoAdminBox',me.level==='admin');show('cfgLook',can('aparencia'));show('cfgIcons',can('aparencia'));show('cfgAreas',can('areas'));
-show('cfgOpenN',me.level==='admin');show('gearBtn',can('logo')||can('aparencia')||can('areas')||me.level==='admin');
+show('cfgOpenN',me.level==='admin');show('cfgCompras',me.level==='admin');show('gearBtn',can('logo')||can('aparencia')||can('areas')||me.level==='admin');
 if(!can('organizar'))document.querySelector('main .sub').textContent='Seus apps, organizados por área. Clique para abrir.';
 if(can('logo')){logoMark.title='Clique para trocar a logomarca';logoMark.addEventListener('click',()=>document.getElementById(me.level==='admin'?'logoFile':'logoFileTeam').click())}
 render();tick();
@@ -1657,7 +1707,7 @@ const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wro
   'auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Esta conta foi bloqueada.','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.'};
 const authMsg=e=>AUTHMSG[e&&e.code]||'Não foi possível entrar agora. Tente de novo.';
 const applyCfgDoc=(d,data)=>{if(!data)return;
-  for(const k of {main:['areas','matrix'],layout:['layout','hidden','purged'],public:['logo','logoTeam','brand','theme']}[d])if(data[k]!==undefined)localSet(k,data[k]);
+  for(const k of {main:['areas','matrix','compras'],layout:['layout','hidden','purged'],public:['logo','logoTeam','brand','theme']}[d])if(data[k]!==undefined)localSet(k,data[k]);
   if(d==='main'){loadAreas();matrix=store.get('matrix',null)||clone(DEF_MATRIX)}};
 const firstSnap=(ref,cb)=>new Promise(res=>{let first=true;F.onSnapshot(ref,x=>{cb(x);if(first){first=false;res()}},e=>{console.warn(e);if(first){first=false;res()}})});
 const enterCloud=async user=>{if(entering||booted)return;entering=true;try{await enterCloud2(user)}finally{entering=false}};
